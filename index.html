@@ -100,6 +100,7 @@ table.nt{border-collapse:collapse;table-layout:fixed;font-size:14px}
 .legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px}
 .ctl{display:flex;align-items:center;gap:8px;margin:6px 0 10px;font-size:13px;color:var(--text2)}
 .ctl select{font:inherit;border:1px solid var(--line);border-radius:6px;padding:3px 6px;color:var(--text);background:#fff;max-width:260px}
+.pscore{border:1px solid var(--line);border-radius:8px;padding:12px 14px 8px;margin:4px 0 16px}.pst{font-size:13px;font-weight:600;color:var(--text2);margin-bottom:2px}.pscore .scv{font-size:28px}
 .scsum{display:flex;flex-wrap:wrap;align-items:center;gap:8px 28px;margin:4px 0 8px}
 .scl{font-size:12px;color:var(--text2)}
 .scv{font-size:34px;font-weight:700;color:#1f3864;line-height:1.1}.scv small{font-size:14px;margin-left:2px;color:var(--text2);font-weight:500}
@@ -598,9 +599,9 @@ function renderScoreChart(v, rows, el){
   el.innerHTML = `<div class="ctl"><label for="trendSel">대상</label><select id="trendSel"><option value="">전체 (월별 평균)</option>${ids.map(i => `<option${i===TREND_ID?' selected':''}>${esc(i)}</option>`).join('')}</select><span>100점 만점 · 점선 아래(50점 미만)는 주의</span></div>${summary}${multiLineSVG(keys, series)}${legendHTML(series.map(s => s.label), series.map(s => s.color))}<div class="cap">혈압·혈당·혈관 점수 중 측정된 항목의 평균이 종합 점수. 측정값이 없는 항목은 빠짐.</div>`;
   $('#trendSel').onchange = e => { TREND_ID = e.target.value; renderChartView(v); };
 }
-function multiLineSVG(keys, series){
+function multiLineSVG(keys, series, opts = {}){
   if (!keys.length || !series[0].pts.some(Boolean)) return '<div class="count">표시할 점수가 없습니다. 혈압·혈당·유비오맥파 중 하나 이상 입력된 기록이 필요합니다.</div>';
-  const W = 900, H = 320, padL = 40, padR = 16, padT = 16, padB = 46, pw = W - padL - padR, ph = H - padT - padB, n = keys.length;
+  const W = opts.W || 900, H = opts.H || 320, padL = 40, padR = 16, padT = 16, padB = 46, pw = W - padL - padR, ph = H - padT - padB, n = keys.length;
   const X = i => padL + (n === 1 ? pw/2 : pw * i/(n-1)), Y = v => padT + ph - v/100*ph;
   let s = '';
   [0,25,50,75,100].forEach(t => { const y = Y(t); s += `<line x1="${padL}" x2="${W-padR}" y1="${y}" y2="${y}" stroke="${t===0?'#d5d4d0':'#efefed'}"${t===50?' stroke-dasharray="4 4" stroke="#c9c8c4"':''}/><text x="${padL-8}" y="${y+3}" font-size="10" text-anchor="end" fill="rgba(55,53,47,.5)">${t}</text>`; });
@@ -616,11 +617,24 @@ function multiLineSVG(keys, series){
   // 날짜별 마우스 올림 영역
   const hw = n === 1 ? pw : pw/(n-1);
   keys.forEach((k,i) => { const tip = series.map(sr => sr.pts[i] ? `${sr.label} ${Math.round(sr.pts[i][1])}` : `${sr.label} -`).join(' · '); s += `<rect x="${X(i)-hw/2}" y="${padT}" width="${hw}" height="${ph}" fill="transparent" data-tip="${esc(k)}|${esc(tip)}|"/>`; });
+  if (opts.mark != null && opts.mark >= 0) s += `<line x1="${X(opts.mark)}" x2="${X(opts.mark)}" y1="${padT}" y2="${padT+ph}" stroke="#1f3864" stroke-opacity=".12" stroke-width="10"/>`;
   if (n <= 20){ series[0].pts.forEach((p,i) => { if (p) s += `<text x="${X(i)}" y="${Y(p[1])-10}" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1f3864">${Math.round(p[1])}</text>`; }); }
   return svgEl(W, H, s);
 }
-function renderChartView(v){
-  const c = v.chart, rows = rowsOf(v), el = $('#view');
+/* 대상자 상세 창: 이 근로자의 종합 건강 점수 추이 */
+function peekScoreHTML(r){
+  const recs = RECS.filter(x => x['ID Code'] === r['ID Code'] && /^\d{4}-\d{2}-\d{2}/.test(str(x['상담일자']))).sort((a,b) => a['상담일자'].localeCompare(b['상담일자']));
+  const keys = [...new Set(recs.map(x => x['상담일자']))];
+  const series = SCORE_SERIES.map(([f, label, color, w]) => ({ label, color, w, pts: keys.map(k => { const vals = recs.filter(x => x['상담일자'] === k).map(x => x[f]).filter(x => x != null); return vals.length ? [k, vals.reduce((a,b)=>a+b,0)/vals.length, vals.length] : null; }) }));
+  const main = series[0].pts.filter(Boolean);
+  if (!main.length) return `<div class="pscore"><div class="pst">종합 건강 점수 추이</div><div class="empty">점수가 계산된 상담 기록이 없습니다.</div></div>`;
+  const ci = keys.indexOf(r['상담일자']), cur = ci >= 0 ? series[0].pts[ci] : null;
+  const prev = ci > 0 ? series[0].pts.slice(0, ci).filter(Boolean).pop() : null;
+  const d = cur && prev ? Math.round(cur[1]) - Math.round(prev[1]) : null;
+  const head = `<div class="scsum"><div><div class="scl">이번 상담 종합 점수</div><div class="scv">${cur ? Math.round(cur[1]) : '-'}<small>점</small></div></div>${d != null ? `<div class="scd ${d > 0 ? 'up' : d < 0 ? 'dn' : ''}">${d > 0 ? '▲ ' + d : d < 0 ? '▼ ' + (-d) : '변화 없음'}<span>직전 상담 대비</span></div>` : ''}<div class="scl" style="align-self:end">상담 ${keys.length}회 · ${esc(keys[0])} ~ ${esc(keys[keys.length-1])}</div></div>`;
+  return `<div class="pscore"><div class="pst">종합 건강 점수 추이</div>${head}${multiLineSVG(keys, series, {W:640, H:260, mark:ci})}${legendHTML(series.map(s => s.label), series.map(s => s.color))}</div>`;
+}
+function renderChartView(v){  const c = v.chart, rows = rowsOf(v), el = $('#view');
   if (c.type === 'donut'){
     let g = groupCount(rows, c.group, {sortAsc: c.sortAsc}); if (c.mainSort === 'y-desc') g = g.slice().sort((a,b) => b[1]-a[1]);
     el.innerHTML = `<div style="max-width:520px;margin:20px auto">${donutSVG(g, c.theme, c.unit)}${legendHTML(g.map(x=>x[0]), themeColors(c.theme, g.length))}</div>`;
@@ -672,9 +686,11 @@ function drawPeek(){
     const shown = FULL_COLS.map(c => c[0]).filter(n => n !== 'ID Code');
     p.innerHTML = `<div class="ph"><button id="pc" title="닫기">»</button><span>N49-HCS</span><span class="sp"></span><button id="pe">편집</button><button id="pd" class="danger">삭제</button></div><div class="pb">
       <div style="font-size:40px">${esc(r._icon || '🗎')}</div><h1>${esc(r['ID Code'] || '제목 없음')}</h1>
+      ${peekScoreHTML(r)}
       ${shown.map(n => propRow(n, cell(r, n) || '<span class="empty">비어 있음</span>')).join('')}
       <button class="hidebtn" id="hb">⌄ 숨겨진 속성 ${HIDDEN_FULL.length}개</button><div id="hp" hidden>${HIDDEN_FULL.map(n => propRow(n, cell(r, n) || '<span class="empty">비어 있음</span>')).join('')}</div>
       <div class="body-sep"></div>${r._body.length ? r._body.map(t => `<p>${esc(t)}</p>`).join('') : '<p class="empty">본문 없음</p>'}</div>`;
+    bindTips(p);
     $('#pc').onclick = closePeek; $('#hb').onclick = () => { $('#hp').hidden = !$('#hp').hidden; };
     $('#pe').onclick = () => { PEEK = {mode:'edit', id:r._id, draft:draftOf(r)}; drawPeek(); saveHot(); };
     $('#pd').onclick = e => { const b = e.currentTarget; if (b.dataset.sure) return removeRec(r._id, b); b.dataset.sure = 1; b.textContent = '한 번 더 누르면 삭제'; setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; b.textContent = '삭제'; } }, 4000); };
