@@ -31,6 +31,9 @@ input,select,textarea{font-family:inherit}
 .tab:hover{background:var(--hover)}
 .tab.on{background:rgba(55,53,47,.08);color:var(--text);font-weight:500}
 .tab svg{width:16px;height:16px;flex:none}
+.tab .tcnt{font-size:11px;color:var(--text3);font-weight:400}
+.subtabs{display:flex;flex-wrap:wrap;gap:6px;margin:-2px 0 12px}.subtabs[hidden]{display:none}
+.stab{height:28px;padding:0 12px;border-radius:14px;border:1px solid var(--line);background:#fff;color:var(--text2);font-size:13px;white-space:nowrap}.stab:hover{background:var(--hover);color:var(--text)}.stab.on{background:#1f3864;border-color:#1f3864;color:#fff;font-weight:500}
 .more{position:relative}
 .menu{position:absolute;top:34px;left:0;z-index:30;background:#fff;border-radius:10px;box-shadow:0 0 0 1px rgba(15,15,15,.05),0 3px 6px rgba(15,15,15,.1),0 9px 24px rgba(15,15,15,.2);padding:6px;min-width:240px}
 .menu .tab{border-radius:6px;width:100%;color:var(--text)}
@@ -160,6 +163,7 @@ table.nt{border-collapse:collapse;table-layout:fixed;font-size:14px}
       <button class="newbtn" id="newBtn">새로 만들기</button>
     </div>
   </div>
+  <div class="subtabs" id="subtabs" hidden></div>
   <div id="view"><div class="msg">상담 기록을 불러오는 중입니다…</div></div>
   <div class="foot" id="foot"></div>
 </div>
@@ -298,6 +302,7 @@ const byDateDesc = (a,b) => str(b['상담일자']).localeCompare(str(a['상담�
 const byDateAsc = (a,b) => str(a['상담일자']).localeCompare(str(b['상담일자'])) || (a._created - b._created);
 const latestVuln = r => r['상담 구분'] === '취약근로자' && r['상담주기'] !== '종료' && r['대상자 최신 상담(차트용)'];
 const ICON = {
+  line:'<svg viewBox="0 0 16 16"><path d="M2 12.5l3.5-4 3 2.5L14 4.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 14h12" stroke="currentColor" stroke-width="1.2"/></svg>',
   dashboard:'<svg viewBox="0 0 16 16"><rect x="2" y="2" width="5" height="5" rx="1" fill="none" stroke="currentColor" stroke-width="1.3"/><rect x="9" y="2" width="5" height="5" rx="1" fill="none" stroke="currentColor" stroke-width="1.3"/><rect x="2" y="9" width="5" height="5" rx="1" fill="none" stroke="currentColor" stroke-width="1.3"/><rect x="9" y="9" width="5" height="5" rx="1" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>',
   table:'<svg viewBox="0 0 16 16"><rect x="1.8" y="2.8" width="12.4" height="10.4" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M1.8 6.3h12.4M6 6.3v6.9" stroke="currentColor" stroke-width="1.3"/></svg>',
   calendar:'<svg viewBox="0 0 16 16"><rect x="2" y="2.8" width="12" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M2 6h12M5 1.5v2.5M11 1.5v2.5" stroke="currentColor" stroke-width="1.3"/></svg>',
@@ -351,18 +356,28 @@ const pad2 = n => String(n).padStart(2,'0');
 const todayKey = () => { const t = new Date(); return `${t.getFullYear()}-${pad2(t.getMonth()+1)}-${pad2(t.getDate())}`; };
 
 /* ---------- 7. 탭 ---------- */
+/* 탭은 5개 묶음. 묶음 안에 화면이 여러 개면 아래 줄에 하위 탭 */
+const GROUPS = [
+  ['대시보드', ['dashboard']],
+  ['상담 기록', ['all', 'person', 'tk']],
+  ['일정', ['schedule']],
+  ['현황', ['risk-grade', 'risk-cycle', 'by-company', 'by-factor', 'by-cycle']],
+  ['추이', ['trend-score', 'trend-sbp', 'trend-dbp', 'trend-fbs', 'trend-pbs', 'trend-ldl', 'trend-tg']]
+].map(([n, hs]) => [n, hs.map(h => VIEWS.findIndex(v => v.h === h)).filter(i => i >= 0)]);
+{ const used = new Set(GROUPS.flatMap(g => g[1])); VIEWS.forEach((v,i) => { if (!used.has(i)) GROUPS[3][1].push(i); }); }
+const SUBNAME = {'risk-cycle':'상담주기별 비율', 'trend-score':'종합 건강 점수', 'trend-sbp':'수축기 혈압', 'trend-dbp':'이완기 혈압', 'trend-fbs':'공복 혈당', 'trend-pbs':'식후 혈당', 'trend-ldl':'LDL', 'trend-tg':'중성지방(TG)'};
+const GROUP_ICON = ['dashboard', 'table', 'calendar', 'chart', 'line'];
+const LAST_IN_GROUP = {};
+const groupOf = i => Math.max(0, GROUPS.findIndex(g => g[1].includes(i)));
 function renderTabs(){
-  const shown = 6, tabs = $('#tabs');
-  let h = VIEWS.slice(0, shown).map((v,i) => `<button class="tab${i===CUR?' on':''}" data-i="${i}">${ICON[v.t]}<span>${esc(v.n)}</span></button>`).join('');
-  const rest = VIEWS.slice(shown);
-  if (CUR >= shown) h += `<button class="tab on" data-i="${CUR}">${ICON[VIEWS[CUR].t]}<span>${esc(VIEWS[CUR].n)}</span></button>`;
-  h += `<div class="more"><button class="tab" id="moreBtn">${rest.length}개 더 보기</button><div class="menu" id="moreMenu" hidden>${rest.map((v,j) => `<button class="tab${shown+j===CUR?' on':''}" data-i="${shown+j}">${ICON[v.t]}<span>${esc(v.n)}</span></button>`).join('')}</div></div>`;
-  tabs.innerHTML = h;
-  tabs.querySelectorAll('[data-i]').forEach(b => b.onclick = () => go(+b.dataset.i));
-  $('#moreBtn').onclick = e => { e.stopPropagation(); const m = $('#moreMenu'); m.hidden = !m.hidden; };
-}
-function go(i){ CUR = i; if (location.hash.slice(1) !== VIEWS[i].h) location.hash = VIEWS[i].h; renderTabs(); render(); saveHot(); }
-document.addEventListener('click', () => { const m = $('#moreMenu'); if (m) m.hidden = true; });
+  const gi = groupOf(CUR); LAST_IN_GROUP[gi] = CUR;
+  $('#tabs').innerHTML = GROUPS.map(([n, list], k) => `<button class="tab${k===gi?' on':''}" data-g="${k}">${ICON[GROUP_ICON[k]] || ICON[VIEWS[list[0]].t] || ''}<span>${esc(n)}</span>${list.length > 1 ? `<span class="tcnt">${list.length}</span>` : ''}</button>`).join('');
+  $('#tabs').querySelectorAll('[data-g]').forEach(b => b.onclick = () => { const k = +b.dataset.g; go(LAST_IN_GROUP[k] ?? GROUPS[k][1][0]); });
+  const list = GROUPS[gi][1], sub = $('#subtabs');
+  sub.hidden = list.length < 2;
+  sub.innerHTML = list.length < 2 ? '' : list.map(i => `<button class="stab${i===CUR?' on':''}" data-i="${i}">${esc(SUBNAME[VIEWS[i].h] || VIEWS[i].n)}</button>`).join('');
+  sub.querySelectorAll('[data-i]').forEach(b => b.onclick = () => go(+b.dataset.i));
+}function go(i){ CUR = i; if (location.hash.slice(1) !== VIEWS[i].h) location.hash = VIEWS[i].h; renderTabs(); render(); saveHot(); }
 addEventListener('hashchange', () => { const i = VIEWS.findIndex(v => v.h === location.hash.slice(1)); if (i >= 0 && i !== CUR) { CUR = i; renderTabs(); render(); } });
 
 /* ---------- 8. 표 ---------- */
