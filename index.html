@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>N49-HCS</title>
+<meta name="robots" content="noindex, nofollow">
+<style>
+:root{color-scheme:light;
+  --text:#37352f; --text2:rgba(55,53,47,.65); --text3:rgba(55,53,47,.45);
+  --line:#e9e9e7; --hover:rgba(55,53,47,.06); --bg2:#f7f7f5; --blue:#2383e2;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:#fff;color:var(--text);
+  font-family:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI Variable Display","Segoe UI","Malgun Gothic","Apple SD Gothic Neo",Helvetica,Arial,sans-serif;
+  font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.topbar{position:sticky;top:0;z-index:20;height:45px;display:flex;align-items:center;justify-content:space-between;padding:0 12px 0 14px;background:#fff}
+.crumb{display:flex;align-items:center;gap:6px;font-size:14px;padding:2px 6px;border-radius:4px}
+.topright{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--text3)}
+.page{padding:0 96px 80px;max-width:100%}
+.title{display:flex;align-items:center;gap:10px;font-size:40px;font-weight:700;line-height:1.2;margin:56px 0 18px}
+.title .ic{font-size:38px}
+.viewbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:6px;margin-bottom:8px;gap:12px}
+.tabs{display:flex;align-items:center;gap:2px;min-width:0;flex-wrap:wrap;overflow:visible}
+.drow:first-child .wb svg{max-width:340px;margin:0 auto}
+.tab{display:flex;align-items:center;gap:6px;height:30px;padding:0 9px;border-radius:16px;white-space:nowrap;color:var(--text2);font-size:14px}
+.tab:hover{background:var(--hover)}
+.tab.on{background:rgba(55,53,47,.08);color:var(--text);font-weight:500}
+.tab svg{width:16px;height:16px;flex:none}
+.more{position:relative}
+.menu{position:absolute;top:34px;left:0;z-index:30;background:#fff;border-radius:10px;box-shadow:0 0 0 1px rgba(15,15,15,.05),0 3px 6px rgba(15,15,15,.1),0 9px 24px rgba(15,15,15,.2);padding:6px;min-width:240px}
+.menu .tab{border-radius:6px;width:100%;color:var(--text)}
+.tools{display:flex;align-items:center;gap:8px;flex:none}
+.search{display:flex;align-items:center;gap:6px;border-radius:6px;padding:3px 8px;color:var(--text3)}
+.search input{border:0;outline:0;font:inherit;width:0;transition:width .15s;color:var(--text)}
+.search.open input{width:180px}
+.search svg{width:16px;height:16px;cursor:pointer}
+.newbtn{background:var(--blue);color:#fff;border-radius:6px;height:28px;padding:0 12px;font-weight:500;white-space:nowrap}
+.newbtn:hover{background:#0077d4}
+.pill{display:inline-flex;align-items:center;height:20px;padding:0 6px;border-radius:3px;font-size:13px;line-height:20px;white-space:nowrap;margin:0 4px 0 0;color:#32302c}
+.c-default,.c-gray{background:#e3e2e0}.c-brown{background:#eee0da}.c-orange{background:#fadec9}.c-yellow{background:#fdecc8}
+.c-green{background:#dbeddb}.c-blue{background:#d3e5ef}.c-purple{background:#e8deee}.c-pink{background:#f5e0e9}.c-red{background:#ffe2dd}
+.tblwrap{overflow:auto;max-height:calc(100vh - 200px);border-bottom:1px solid var(--line)}
+.grpwrap .tblwrap{max-height:calc(100vh - 260px)}
+.nt thead th{position:sticky;top:0;z-index:2;background:#fff}
+.nt .fz{position:sticky;z-index:1;background:#fff}
+.nt th.fz{z-index:3}
+.nt .fzl{box-shadow:inset -1px 0 0 var(--line),4px 0 6px -4px rgba(15,15,15,.15)}
+.nt tr.r:hover td.fz{background:#f9f9f8}
+.hscroll{display:flex;align-items:center;gap:6px;justify-content:flex-end;margin:6px 0 0;color:var(--text3);font-size:12px}
+.hscroll button{border:1px solid var(--line);border-radius:6px;min-width:36px;height:30px;color:var(--text2);background:#fff}
+.hscroll button:hover{background:var(--hover)}
+table.nt{border-collapse:collapse;table-layout:fixed;font-size:14px}
+.nt th{height:33px;font-weight:400;color:var(--text2);text-align:left;padding:0 8px;border:1px solid var(--line);border-left:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nt th .ti{display:inline-block;width:16px;color:var(--text3);margin-right:5px;font-size:12px;text-align:center}
+.nt td{height:36px;padding:0 8px;border:1px solid var(--line);border-left:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}
+.nt tr.r{cursor:pointer}.nt tr.r:hover td{background:rgba(55,53,47,.03)}
+.nt td.num{text-align:right}
+.nt td.ttl{font-weight:500}
+.nt td.ttl .doc{color:var(--text3);margin-right:6px}
+.grp{display:flex;align-items:center;gap:8px;margin:26px 0 6px;font-size:14px;font-weight:500}
+.grp .cnt{color:var(--text3);font-weight:400}
+.grp .tg{cursor:pointer;color:var(--text3);font-size:11px;width:14px}
+.count{color:var(--text3);font-size:13px;padding:8px 8px 0}
+.board{display:flex;gap:12px;overflow-x:auto;margin:0 -96px;padding:8px 96px 20px;align-items:flex-start}
+.col{flex:0 0 260px;width:260px;min-width:0}
+.colhd{display:flex;align-items:center;gap:6px;height:32px;padding:0 2px}
+.colhd .cnt{color:var(--text3)}
+.colbody{max-height:calc(100vh - 230px);overflow-y:auto;padding:2px}
+.card{background:#fff;border-radius:10px;box-shadow:0 0 0 1px rgba(15,15,15,.08),0 2px 4px rgba(15,15,15,.06);padding:8px 10px;margin:0 0 8px;cursor:pointer;font-size:12px;overflow:hidden}
+.card:hover{background:#fbfbfa}
+.card .ct{font-size:14px;font-weight:500;margin-bottom:4px}
+.card .ln{margin:3px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card .lb{color:var(--text3);margin-right:4px}
+.card .pill{font-size:12px;height:18px;line-height:18px}
+.calhd{display:flex;align-items:center;justify-content:space-between;margin:6px 0 10px}
+.calhd .m{font-size:14px;font-weight:600}
+.calnav{display:flex;align-items:center;gap:4px;color:var(--text2)}
+.calnav button{padding:2px 8px;border-radius:4px}.calnav button:hover{background:var(--hover)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-left:1px solid var(--line);border-top:1px solid var(--line)}
+.cal .dow{font-size:12px;color:var(--text3);text-align:center;padding:4px 0;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.cal .day{min-height:140px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:4px 6px 6px}
+.cal .day.out{background:var(--bg2)}
+.cal .dn{text-align:right;color:var(--text2);height:24px;line-height:24px}
+.cal .dn.today span{background:#eb5757;color:#fff;border-radius:50%;display:inline-block;width:24px;text-align:center}
+.cal .card{padding:6px 8px;margin-bottom:6px;cursor:grab;touch-action:none}
+.cal .card.dragging{opacity:.4}
+.cal .day.drop{background:rgba(35,131,226,.08);outline:2px solid rgba(35,131,226,.5);outline-offset:-2px}
+.dash{display:grid;gap:22px;margin-top:14px}
+.drow{display:grid;gap:22px}
+.wd{min-width:0}
+.wd .wt{font-size:12px;font-weight:600;color:var(--text2);margin:0 0 8px 8px}
+.wd .wb{border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.cap{font-size:12px;color:var(--text2);text-align:center;margin-top:8px}
+.legend{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 16px;font-size:12px;color:var(--text2);margin-top:6px}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px}
+.ctl{display:flex;align-items:center;gap:8px;margin:6px 0 10px;font-size:13px;color:var(--text2)}
+.ctl select{font:inherit;border:1px solid var(--line);border-radius:6px;padding:3px 6px;color:var(--text);background:#fff;max-width:260px}
+#tip{position:fixed;z-index:60;pointer-events:none;background:#fff;border-radius:8px;box-shadow:0 0 0 1px rgba(15,15,15,.06),0 4px 12px rgba(15,15,15,.15);padding:7px 10px;font-size:12px;display:none;white-space:nowrap}
+#peek{position:fixed;top:0;right:0;bottom:0;width:min(640px,100vw);background:#fff;z-index:50;box-shadow:rgba(15,15,15,.04) 0 0 0 1px,rgba(15,15,15,.06) 0 9px 24px;transform:translateX(105%);transition:transform .18s;overflow-y:auto}
+#peek.on{transform:none}
+.ph{position:sticky;top:0;background:#fff;height:48px;display:flex;align-items:center;padding:0 12px;gap:6px;color:var(--text3);z-index:2;border-bottom:1px solid transparent}
+.ph .sp{flex:1}
+.ph button{padding:4px 8px;border-radius:6px;color:var(--text2)}.ph button:hover{background:var(--hover)}
+.ph .pri{background:var(--blue);color:#fff}.ph .pri:hover{background:#0077d4}
+.ph .danger{color:#d44c47}
+.pb{padding:16px 48px 60px}
+#peek h1{font-size:32px;line-height:1.2;margin:10px 0 18px}
+.pr{display:flex;min-height:34px;align-items:flex-start;padding:3px 0}
+.pr .k{flex:0 0 170px;color:var(--text2);display:flex;gap:6px;padding:5px 6px}
+.pr .k .ti{width:16px;text-align:center;color:var(--text3);font-size:12px}
+.pr .v{flex:1;min-width:0;padding:5px 6px;white-space:pre-wrap;word-break:break-all}
+.pr .v .pill{margin-bottom:3px}
+.pr input[type=text],.pr input[type=number],.pr input[type=date],.pr textarea{width:100%;font:inherit;font-size:16px;color:var(--text);border:1px solid var(--line);border-radius:6px;padding:4px 8px;background:#fff}
+.pr textarea{min-height:84px;resize:vertical}
+.pr input:focus,.pr textarea:focus{outline:2px solid rgba(35,131,226,.35);border-color:var(--blue)}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chips label{cursor:pointer}
+.chips input{display:none}
+.chips .pill{opacity:.45;border:1px solid transparent}
+.chips input:checked+.pill{opacity:1;border-color:rgba(55,53,47,.35)}
+.hint{color:var(--text3);font-size:12px;margin-top:3px}
+.hidebtn{color:var(--text3);padding:6px;margin-top:4px;border-radius:4px}.hidebtn:hover{background:var(--hover)}
+.body-sep{border-top:1px solid var(--line);margin:18px 0}
+.empty{color:var(--text3)}
+.msg{padding:40px 0;color:var(--text2)}
+.err{color:#d44c47}
+#scrim{position:fixed;inset:0;z-index:45;display:none}
+#scrim.on{display:block}
+.foot{color:var(--text3);font-size:12px;margin-top:40px}
+.login{max-width:320px;margin:60px auto;display:flex;flex-direction:column;gap:10px}
+.login .lt{font-size:16px;font-weight:600}
+.login input{font:inherit;font-size:16px;border:1px solid var(--line);border-radius:6px;padding:8px 10px}
+.login .newbtn{height:36px}
+.acct{display:flex;gap:4px}
+.acct button{padding:3px 8px;border-radius:6px;color:var(--text2);font-size:13px}.acct button:hover{background:var(--hover)}
+@media (max-width:900px){.page{padding:0 16px 60px}.board{margin:0 -16px;padding-left:16px;padding-right:16px}.nt .fz{position:static}.drow{grid-template-columns:minmax(0,1fr) !important}.pb{padding:12px 18px 60px}.pr{flex-direction:column}.pr .k{flex:none}.title{font-size:32px;margin-top:28px}}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="crumb"><span>📊</span><span>N49-HCS</span></div>
+  <div class="topright"><span id="status">불러오는 중…</span><span class="acct" id="acct" hidden><button id="bkDown" title="전체 기록을 JSON 파일로 저장">백업 내려받기</button><button id="bkUp" title="백업 JSON 파일을 저장소에 넣기">백업 가져오기</button><button id="logout">로그아웃</button></span><input type="file" id="bkFile" accept=".json,application/json" hidden></div>
+</div>
+<div class="page">
+  <div class="title"><span class="ic">📊</span><span>N49-HCS</span></div>
+  <div class="viewbar">
+    <div class="tabs" id="tabs"></div>
+    <div class="tools">
+      <div class="search" id="search"><svg viewBox="0 0 20 20"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M13 13l4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><input id="q" placeholder="이름·협력사·내용 검색"></div>
+      <button class="newbtn" id="newBtn">새로 만들기</button>
+    </div>
+  </div>
+  <div id="view"><div class="msg">상담 기록을 불러오는 중입니다…</div></div>
+  <div class="foot" id="foot"></div>
+</div>
+<div id="scrim"></div>
+<aside id="peek"></aside>
+<div id="tip"></div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, doc, setDoc, updateDoc, deleteDoc, onSnapshot, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+/* Firebase 프로젝트 설정 (공개돼도 되는 값. 실제 보호는 로그인 + Firestore 규칙) */
+const FIREBASE_CONFIG = { apiKey: "AIzaSyDDCrvvSF1uAZkOpe5Uf0U3t-8O-JIBVcc", authDomain: "n49-hcs.firebaseapp.com", projectId: "n49-hcs", storageBucket: "n49-hcs.firebasestorage.app", messagingSenderId: "153113029032", appId: "1:153113029032:web:868b9f1f47edad1ba0159d" };
+const LOGIN_EMAIL = 'admin@n49-hcs.app';
+{
+/* ---------- 1. 속성 정의 ---------- */
+const OPTS = {"link":[["병원 연계","pink"],["해당없음","default"],["작업제한조치","red"]],"kind":[["취약근로자","red"],["일반 근로자","blue"]],"meds":[["혈압약","red"],["당뇨약","yellow"],["이상지질혈증약","purple"],["심혈관계약","brown"],["해당없음","gray"],["빈혈약","pink"],["항혈소판제","blue"],["통풍약","default"],["진통제","orange"],["항혈전제","green"],["안과약","brown"],["전립선약","default"],["공황장애약","default"]],"vuln":[["고혈압","red"],["당뇨","orange"],["이상지질혈증","yellow"],["당뇨전단계","purple"],["이상지질혈증주의","pink"],["고혈압전단계","blue"],["초고령자","brown"],["고령자","yellow"],["55세 이상","green"],["기타","gray"],["해당없음","default"],["변형협심증","brown"],["혼합성 고지질혈증","orange"],["알레르기약","gray"]],"job":[["형틀","blue"],["굴착기","orange"],["설비","green"],["전기","yellow"],["발파장약","red"],["할석","purple"],["철골","brown"],["크람쉘","default"],["시스템비계","pink"],["화기감시","gray"],["용접","default"],["안전관리","orange"],["소장","blue"],["기계미장","green"],["철근","brown"],["직영","blue"],["공사","default"],["덕트","default"],["데크","purple"],["직영반장","gray"],["신호수","default"],["보통","gray"],["시스템","orange"],["지게차","green"],["직영/지게차","brown"],["CPB","orange"],["안전감시단","pink"],["기계/설비","orange"],["살수차","red"],["견출","gray"],["데크(스터드 볼트)","orange"],["T/C","pink"],["사원","default"],["관리자(대리)","blue"],["안전시설물","green"],["검설감리본부/이사","default"],["펌프카","default"],["재하시험","red"],["낙하물방지망","orange"],["관리자","gray"],["T/C AS","green"],["안전시설물 관리/설치","gray"],["형틀목공","pink"],["균열보수","default"],["환경반장","green"],["타설","pink"],["공사부장","default"],["보통인부","green"],["시스템동바리","purple"],["소방","default"],["콘크리트","default"],["해체/정리","pink"],["품질기사","default"],["부장","default"],["정리","yellow"],["공무부장","brown"],["주간 경비반장","red"],["크레인","default"],["야간 경비반장","blue"],["전기과장","pink"]],"hrv":[["정상","green"],["빈맥","pink"],["서맥","blue"],["심방세동 또는 조동","red"],["심실조기박동","default"],["심방조기박동","yellow"],["skip","gray"],["심방·심실 조기박동","brown"],["신호불량","orange"]],"company":[["조형기술개발","blue"],["대근토건","green"],["씨엔지 건설","orange"],["대일전기산업","purple"],["경수제철","red"],["두산건설","brown"],["삼한건설","yellow"],["규람타워","gray"],["더원","pink"],["서린디앤씨","default"],["한국시험공사","brown"]],"linkWhy":[["당뇨","yellow"],["고혈압","pink"],["단백뇨","blue"],["기타","orange"],["이상지질혈증","purple"]],"tk":[["C1","orange"],["D2","red"],["D1","pink"],["C2","blue"]],"cycle":[["일일측정","red"],["1회/1주","brown"],["1회/2주","blue"],["1회/3주","pink"],["1회/월","green"],["진료 및 소견서 확인","gray"],["종료","orange"],["1회/3개월","default"]]};
+// 저장 키 -> [화면 이름, 타입]
+const FIELDS = [
+ ['code','ID Code','title'],['name','성명','text'],['birth','생년월일','text'],['age','만 나이','number'],['date','상담일자','text'],
+ ['company','협력사명','select'],['job','공종','select'],['kind','상담 구분','select'],['vuln','취약근로자 분류','multi_select'],['tk','특검 유소견','multi_select'],
+ ['sbp','수축기','number'],['dbp','이완기','number'],['pulse','맥박','number'],['fbs','공복','number'],['pbs','식후','number'],
+ ['tc','T-chol.','number'],['hdl','HDL','number'],['ldl','LDL','number'],['tg','TG','number'],['abd','복부지방률(인바디)','number'],
+ ['hrv','하티브','select'],['ubio','유비오맥파','text'],['sym','상담 내용(증상/호소)','text'],['act','조치 사항/진행 경과','text'],
+ ['cycle','상담주기','select'],['next','차기 상담예정일 1','date'],['link','의료 기관 연계','multi_select'],['linkWhy','의료 기관 연계 사유','multi_select'],
+ ['note','비고','text'],['meds','복약 확인','multi_select'],['excl','혈당 채점 제외','checkbox'],['tkLatest','특검 최신 관리대상','checkbox'],
+ ['seq','순번','auto_increment_id'],['oldNext','차기 상담예정일(기존 텍스트)','text'],['src','원본 건강상담일지','relation']
+];
+const KEY = {}, TYPE = {}, OPT = {}, OPTORDER = {};
+for (const [k,n,t] of FIELDS){ KEY[n] = k; TYPE[n] = t; if (OPTS[k]) { OPT[n] = {}; OPTORDER[n] = OPTS[k].map(o => o[0]); OPTS[k].forEach(o => OPT[n][o[0]] = o[1]); } }
+Object.assign(TYPE, {'차기 상담예정일(달력용) 1':'formula','상담일자(날짜)':'formula','대상자 최신 상담(차트용)':'formula'});
+const LONG = ['상담 내용(증상/호소)','조치 사항/진행 경과','비고'];
+
+let RECS = [];
+function fromDoc(id, d){
+  const o = { _id: id, _icon: d.icon || null, _body: d.body || [], _created: d.created || 0 };
+  for (const [k,n,t] of FIELDS){
+    let v = d[k];
+    if (t === 'multi_select') v = Array.isArray(v) ? v : [];
+    else if (t === 'checkbox') v = !!v;
+    else if (t === 'relation') v = v ? 1 : 0;
+    else if (v === undefined || v === '') v = null;
+    o[n] = v;
+  }
+  return o;
+}
+
+/* ---------- 2. Notion 수식 재현 ---------- */
+const E = v => v == null || v === '' || (Array.isArray(v) && v.length === 0);
+const lt = (a,b) => a != null && a < b, ge = (a,b) => a != null && a >= b, gt = (a,b) => a != null && a > b, le = (a,b) => a != null && a <= b;
+const has = (arr, x) => Array.isArray(arr) && arr.includes(x);
+const str = v => v == null ? '' : String(v);
+function toNum(s){ if (s == null) return null; s = String(s).trim(); if (s === '') return null; const x = Number(s); return isNaN(x) ? null : x; }
+function calc(r){
+  const sb = r['수축기'], db = r['이완기'], fg = r['공복'], pg = r['식후'], ub = str(r['유비오맥파']), age = r['만 나이'];
+  const cls = r['취약근로자 분류'] || [], med = r['복약 확인'] || [];
+  const isDia = has(cls,'당뇨') || has(med,'당뇨약');
+  const isHR = isDia || has(med,'심혈관계약') || has(cls,'변형협심증');
+  const isHT = has(cls,'고혈압') || has(med,'혈압약');
+  r['점수 기준 유형'] = (isHR ? '고위험군' : isHT ? '고혈압(저위험)' : '일반') + ' · ' + (isDia ? '당뇨' : '비당뇨');
+  const low = r['점수 기준 유형'].includes('저위험');
+  const sS = lt(sb,90)?0 : low ? (lt(sb,140)?20:lt(sb,150)?15:lt(sb,160)?10:0) : (lt(sb,130)?20:lt(sb,140)?15:lt(sb,160)?10:0);
+  const dS = lt(db,60)?0 : low ? (lt(db,90)?20:lt(db,95)?15:lt(db,100)?10:0) : (lt(db,80)?20:lt(db,90)?15:lt(db,100)?10:0);
+  r['혈압 점수'] = (E(sb) || E(db)) ? null : sS + dS;
+  const dia2 = r['점수 기준 유형'].includes('· 당뇨');
+  const post = lt(pg,70)?0 : dia2 ? (lt(pg,180)?40:lt(pg,200)?30:lt(pg,250)?20:0) : (lt(pg,140)?40:lt(pg,200)?25:0);
+  const fast = lt(fg,70)?0 : dia2 ? (lt(fg,80)?30:le(fg,130)?40:le(fg,150)?30:le(fg,180)?20:0) : (lt(fg,100)?40:lt(fg,126)?25:0);
+  r['혈당 점수'] = (r['혈당 채점 제외'] || (E(pg) && E(fg))) ? null : (!E(pg) ? post : fast);
+  { const parts = ub.replace(/ /g,'').split('/'); const vi = toNum((parts[0]||'').replace(/\+/g,'')); const vt = parts.length > 1 ? parts[1].toUpperCase() : '';
+    const iS = vi == null ? -1 : vi <= 5 ? 10 : (vi >= 6 && vi <= 20) ? 5 : vi >= 21 ? 0 : -1;
+    const tS = ['A','B'].includes(vt) ? 10 : ['C','D'].includes(vt) ? 5 : ['E','F','G'].includes(vt) ? 0 : -1;
+    r['유비오맥파 점수'] = (parts.length < 2 || E(parts[0]) || iS < 0 || tS < 0) ? null : iS + tS; }
+  r['건강관리지수'] = (r['혈압 점수'] == null || r['혈당 점수'] == null || r['유비오맥파 점수'] == null) ? null : r['혈압 점수'] + r['혈당 점수'] + r['유비오맥파 점수'];
+  const hasBp = !E(sb) && !E(db), hasGl = !E(pg) && !r['혈당 채점 제외'], hasVa = !E(ub) && ub.includes('/');
+  r['혈압 점수(100)'] = hasBp ? Math.round(Math.min(Math.max(0,Math.min(100,(180-sb)/60*100)), Math.max(0,Math.min(100,(110-db)/30*100)))) : null;
+  r['혈당 점수(100)'] = hasGl ? Math.round(Math.max(0,Math.min(100,(300-pg)/160*100))) : null;
+  { const idx = toNum((ub.split('/')[0]||'').replace(/[+ ]/g,'')); r['혈관 점수(100)'] = hasVa && idx != null ? Math.round(Math.max(0,Math.min(100,(35-idx)/30*100))) : null; }
+  const n = (+hasBp) + (+hasGl) + (+hasVa);
+  const tot = (hasBp ? r['혈압 점수(100)']||0 : 0) + (hasGl ? r['혈당 점수(100)']||0 : 0) + (hasVa ? r['혈관 점수(100)']||0 : 0);
+  r['종합 점수(100)'] = n > 0 ? Math.round(tot / n) : null;
+  const warn = (hasBp && r['혈압 점수(100)'] < 50) || (hasGl && r['혈당 점수(100)'] < 50) || (hasVa && r['혈관 점수(100)'] < 50);
+  r['점수 요약'] = (warn ? '⚠ ' : '') + '혈압 ' + (hasBp ? r['혈압 점수(100)'] : '-') + ' · 혈당 ' + (hasGl ? r['혈당 점수(100)'] : '-') + ' · 혈관 ' + (hasVa ? r['혈관 점수(100)'] : '-');
+  const nonDia = r['점수 기준 유형'].includes('비당뇨');
+  const w = [
+    ((gt(sb,0)&&lt(sb,90)) || (gt(db,0)&&lt(db,60))) ? '저혈압' : '',
+    (ge(sb,160) || ge(db,100)) ? '2기 고혈압' : '',
+    ((gt(pg,0)&&lt(pg,70)) || (gt(fg,0)&&lt(fg,70))) ? '저혈당' : '',
+    (!nonDia && ge(pg,250)) ? '고혈당' : '',
+    (nonDia && (ge(fg,126) || ge(pg,200))) ? '당뇨 의심·병원 연계' : '',
+    (!E(ub) && ub.includes('/') && r['유비오맥파 점수'] == null) ? '유비오맥파 기준 확인' : '',
+    r['건강관리지수'] == null ? '평가 미완료' : ''
+  ].filter(Boolean);
+  r['점수 경고'] = w.length ? '⚠️ ' + w.join(' · ') : '';
+  const vh = gt(sb,160) || gt(db,100) || (gt(sb,0)&&lt(sb,90)) || (gt(db,0)&&lt(db,60)) || ge(pg,200);
+  const hi = (ge(sb,150)&&le(sb,159)) || (ge(db,95)&&le(db,99)) || (ge(fg,101)&&le(fg,125)) || (ge(pg,141)&&le(pg,199)) || ge(age,70);
+  const md = ge(age,65) || (ge(sb,130)&&lt(sb,150)) || (ge(db,85)&&lt(db,95)) || (ge(pg,120)&&le(pg,140));
+  const lo = ge(age,55) || ub.includes('E타입') || ub.includes('F타입');
+  r['생체수치 판정'] = (E(sb)&&E(db)&&E(pg)&&E(age)) ? '기록 대기' : vh ? '🔴 초고위험군' : hi ? '🟠 고위험군' : md ? '🟡 위험군' : lo ? '🔵 저위험군' : '🟢 일반관리';
+  const cy = r['상담주기'];
+  r['위험군 등급(차트용)'] = cy==='일일측정'?'초고위험군': cy==='1회/1주'?'고위험군': (cy==='1회/2주'||cy==='1회/3주')?'위험군': cy==='1회/월'?'저위험군':'종료';
+  const tk = r['특검 유소견'] || [];
+  r['특검 관리 표시'] = has(tk,'D1')?'🚨 D1': has(tk,'D2')?'🚨 D2': has(tk,'C1')?'⚠️ C1': has(tk,'C2')?'⚠️ C2':'';
+  r['상담일자(날짜)'] = E(r['상담일자']) ? null : r['상담일자'];
+  r['차기 상담예정일(달력용) 1'] = r['차기 상담예정일 1'] || null;
+}
+function computeAll(){
+  RECS.forEach(calc);
+  const latest = {};
+  for (const r of RECS){ const id = r['ID Code']; if (E(id) || E(r['상담일자'])) continue; if (!latest[id] || r['상담일자'] > latest[id]['상담일자']) latest[id] = r; }
+  for (const r of RECS) r['대상자 최신 상담(차트용)'] = !!(r['ID Code'] && latest[r['ID Code']] === r);
+}
+
+/* ---------- 3. 표시 ---------- */
+const ptype = n => TYPE[n] || 'formula';
+const TICON = {title:'Aa',text:'≡',number:'#',select:'⊙',multi_select:'☰',date:'▦',checkbox:'☑',formula:'Σ',relation:'↗',auto_increment_id:'#'};
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function pill(prop, v){ const c = (OPT[prop] && OPT[prop][v]) || 'default'; return `<span class="pill c-${c}">${esc(v)}</span>`; }
+function fmtDate(d){ if (!d) return ''; const [y,m,dd] = String(d).split('-').map(Number); return dd ? `${y}년 ${m}월 ${dd}일` : esc(d); }
+function cell(r, name){
+  const t = ptype(name), v = r[name];
+  if (t === 'select') return v ? pill(name, v) : '';
+  if (t === 'multi_select') return (v||[]).map(x => pill(name, x)).join('');
+  if (t === 'checkbox' || typeof v === 'boolean') return v ? '<span style="color:#2383e2">☑</span>' : '<span class="empty">☐</span>';
+  if (t === 'date' || name === '차기 상담예정일(달력용) 1' || name === '상담일자(날짜)') return v ? fmtDate(v) : '';
+  if (t === 'relation') return v ? '<span class="empty">↗ 원본 일지 연결됨</span>' : '';
+  if (v == null) return '';
+  return esc(v);
+}
+const SCORE = ['건강관리지수','혈압 점수','혈당 점수','유비오맥파 점수','혈압 점수(100)','혈당 점수(100)','혈관 점수(100)','종합 점수(100)'];
+const isNum = n => { const t = ptype(n); return t === 'number' || t === 'auto_increment_id' || SCORE.includes(n); };
+
+/* ---------- 4. 뷰 (Notion 설정 그대로) ---------- */
+const W = s => s.split('|').map(x => { const [n,w] = x.split('~'); return [n, +(w||100)]; });
+const FULL_COLS = W('특검 관리 표시|ID Code~139|상담일자|협력사명~112|생년월일|만 나이|공종|상담 구분|취약근로자 분류~200|특검 유소견|수축기|이완기|맥박|공복|식후|T-chol.|HDL|LDL|TG|복부지방률(인바디)|하티브~109|유비오맥파~104|상담 내용(증상/호소)~205|조치 사항/진행 경과~174|상담주기|생체수치 판정~111|차기 상담예정일 1~137|의료 기관 연계~105|의료 기관 연계 사유~160|비고~150|복약 확인~229|원본 건강상담일지~200');
+const HIDDEN_FULL = ['성명','차기 상담예정일(달력용) 1','차기 상담예정일(기존 텍스트)','순번','상담일자(날짜)','위험군 등급(차트용)','특검 최신 관리대상','건강관리지수','유비오맥파 점수','점수 경고','점수 기준 유형','점수 요약','종합 점수(100)','혈관 점수(100)','혈당 점수','혈당 점수(100)','혈당 채점 제외','혈압 점수','혈압 점수(100)'];
+const byDateDesc = (a,b) => str(b['상담일자']).localeCompare(str(a['상담일자'])) || (b._created - a._created);
+const byDateAsc = (a,b) => str(a['상담일자']).localeCompare(str(b['상담일자'])) || (a._created - b._created);
+const latestVuln = r => r['상담 구분'] === '취약근로자' && r['상담주기'] !== '종료' && r['대상자 최신 상담(차트용)'];
+const ICON = {
+  dashboard:'<svg viewBox="0 0 16 16"><rect x="2" y="2" width="5" height="5" rx="1" fill="none" stroke="currentColor" stroke-width="1.3"/><rect x="9" y="2" width="5" height="5" rx="1" fill="none" stroke="currentColor" stroke-width="1.3"/><rect x="2" y="9" width="5" height="5" rx="1" fill="none" stroke="currentColor" stroke-width="1.3"/><rect x="9" y="9" width="5" height="5" rx="1" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>',
+  table:'<svg viewBox="0 0 16 16"><rect x="1.8" y="2.8" width="12.4" height="10.4" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M1.8 6.3h12.4M6 6.3v6.9" stroke="currentColor" stroke-width="1.3"/></svg>',
+  calendar:'<svg viewBox="0 0 16 16"><rect x="2" y="2.8" width="12" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M2 6h12M5 1.5v2.5M11 1.5v2.5" stroke="currentColor" stroke-width="1.3"/></svg>',
+  chart:'<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.8" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M8 2.2V8l4.4 3.6" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>',
+  board:'<svg viewBox="0 0 16 16"><rect x="1.8" y="2.8" width="12.4" height="10.4" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M6 2.8v10.4M10 2.8v10.4" stroke="currentColor" stroke-width="1.3"/></svg>'
+};
+const VIEWS = [
+  {h:'dashboard', n:'관리 대시보드', t:'dashboard'},
+  {h:'all', n:'전체 상담 기록', t:'table', cols:FULL_COLS, sort:byDateDesc},
+  {h:'schedule', n:'차기 상담 일정', t:'calendar', by:'차기 상담예정일 1', props:['ID Code','성명','상담주기','협력사명','공종','의료 기관 연계','복약 확인','생체수치 판정']},
+  {h:'risk-grade', n:'위험군 등급별 현황', t:'chart', chart:{type:'donut', group:'위험군 등급(차트용)', sortAsc:true, theme:'colorful', unit:'건', mainSort:'y-desc'}},
+  {h:'by-company', n:'협력사별 관리 현황', t:'table', filter:latestVuln, sort:byDateDesc, group:'협력사명',
+    cols:W('ID Code~165|협력사명|생년월일|만 나이|공종|상담 구분|취약근로자 분류~388|복약 확인~237|상담일자|수축기|이완기|맥박|공복|식후|복부지방률(인바디)|하티브|유비오맥파~133|상담 내용(증상/호소)~200|조치 사항/진행 경과~200|의료 기관 연계|의료 기관 연계 사유|상담주기|차기 상담예정일 1~123|T-chol.~200|HDL~200|LDL~200|TG~200|비고~200|원본 건강상담일지~200|생체수치 판정~102|차기 상담예정일(달력용) 1~200')},
+  {h:'by-factor', n:'취약 분류별 현황', t:'board', by:'취약근로자 분류', sort:byDateDesc,
+    props:['ID Code','상담일자','협력사명','공종','상담주기','수축기','이완기','공복','식후','의료 기관 연계','취약근로자 분류','복약 확인','생체수치 판정','차기 상담예정일 1']},
+  {h:'by-cycle', n:'위험군별 관리 현황', t:'board', by:'상담주기', sort:byDateDesc, filter: r => r['ID Code'] !== '거민(700302)174',
+    props:['ID Code','상담일자','협력사명','공종','취약근로자 분류','수축기','이완기','공복','식후','의료 기관 연계','조치 사항/진행 경과','복약 확인','생체수치 판정','차기 상담예정일 1']},
+  {h:'person', n:'개인별 건강수치 추이', t:'table', sort:byDateAsc, group:'ID Code',
+    cols:W('특검 관리 표시|ID Code~133|상담일자|협력사명~107|생년월일|만 나이|공종|상담 구분|취약근로자 분류~200|특검 유소견|수축기|이완기|맥박|공복|식후|T-chol.|HDL|LDL|TG|복부지방률(인바디)|하티브|유비오맥파|상담 내용(증상/호소)~200|조치 사항/진행 경과~200|상담주기|생체수치 판정|복약 확인|건강관리지수|비고~200|상담일자(날짜)~200|순번~200|원본 건강상담일지~200|위험군 등급(차트용)|의료 기관 연계~200|의료 기관 연계 사유~200|점수 경고~200|점수 기준 유형~200|점수 요약~200|종합 점수(100)~200|차기 상담예정일 1~200|차기 상담예정일(기존 텍스트)~200|차기 상담예정일(달력용) 1~200|특검 최신 관리대상~200|혈관 점수(100)~200|혈당 점수~200|혈당 점수(100)~200|혈당 채점 제외~200|혈압 점수~200|혈압 점수(100)~200')},
+  {h:'trend-sbp', n:'추이·수축기 혈압', t:'chart', chart:{type:'line', y:'수축기', theme:'red', unit:'mmHg'}},
+  {h:'trend-dbp', n:'추이·이완기 혈압', t:'chart', chart:{type:'line', y:'이완기', theme:'blue', unit:'mmHg'}},
+  {h:'trend-fbs', n:'추이·공복 혈당', t:'chart', chart:{type:'line', y:'공복', theme:'orange', unit:'mg/dL'}},
+  {h:'trend-pbs', n:'추이·식후 혈당', t:'chart', chart:{type:'line', y:'식후', theme:'yellow', unit:'mg/dL'}},
+  {h:'trend-ldl', n:'추이·LDL', t:'chart', chart:{type:'line', y:'LDL', theme:'purple', unit:'mg/dL'}},
+  {h:'trend-tg', n:'추이·중성지방(TG)', t:'chart', chart:{type:'line', y:'TG', theme:'green', unit:'mg/dL'}},
+  {h:'risk-cycle', n:'위험군 등급별 현황', t:'chart', chart:{type:'donut', group:'상담주기', theme:'colorful', unit:'건'}},
+  {h:'tk', n:'특검 유소견자 관리', t:'table', filter: r => (r['특검 유소견']||[]).length > 0,
+    sort:(a,b) => { const o = OPTORDER['특검 유소견']; const ix = r => Math.min(...r['특검 유소견'].map(x => o.indexOf(x) < 0 ? 99 : o.indexOf(x))); return (ix(b) - ix(a)) || byDateDesc(a,b); },
+    cols:W('특검 관리 표시|ID Code~133|상담일자|협력사명~107|생년월일|만 나이|공종|상담 구분|취약근로자 분류~200|특검 유소견|수축기|이완기|맥박|공복|식후|복부지방률(인바디)~115|하티브|유비오맥파~124|상담 내용(증상/호소)~200|조치 사항/진행 경과~200|상담주기|생체수치 판정~138|차기 상담예정일 1~123|의료 기관 연계|의료 기관 연계 사유~165|비고|복약 확인~182|HDL|LDL|T-chol.|TG|원본 건강상담일지~200|점수 경고~182|점수 기준 유형~185|점수 요약~200|종합 점수(100)~145|혈압 점수(100)~125|혈당 점수(100)~127|혈관 점수(100)~130|특검 최신 관리대상~176')}
+];
+
+/* ---------- 5. 차트 색 ---------- */
+const COLORFUL = ['#5b9ce6','#e9c46a','#6dbb8a','#c286e0','#e38c4e','#e483b1','#4fb6c9','#e8695f'];
+const MONO = {blue:'#5b9ce6', red:'#e8695f', green:'#6dbb8a', orange:'#e38c4e', yellow:'#e9c46a', purple:'#c286e0'};
+function mix(hex, t){ const n = parseInt(hex.slice(1),16); const r=n>>16,g=(n>>8)&255,b=n&255; const f=c=>Math.round(c+(255-c)*t); return `rgb(${f(r)},${f(g)},${f(b)})`; }
+function themeColors(theme, n){ if (theme === 'colorful') return Array.from({length:n},(_,i) => COLORFUL[i % COLORFUL.length]); const base = MONO[theme]; return Array.from({length:n},(_,i) => i === 0 ? base : mix(base, Math.min(.75, .28*i))); }
+
+/* ---------- 6. 공통 ---------- */
+const $ = s => document.querySelector(s);
+const tip = $('#tip');
+function showTip(e, html){ tip.innerHTML = html; tip.style.display = 'block'; tip.style.left = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8) + 'px'; tip.style.top = (e.clientY + 14) + 'px'; }
+function hideTip(){ tip.style.display = 'none'; }
+let CUR = 0, QUERY = '', LOADED = false;
+const qmatch = r => !QUERY || [r['ID Code'], r['성명'], r['협력사명'], r['공종'], r['상담 내용(증상/호소)'], r['조치 사항/진행 경과'], r['비고']].some(v => v && String(v).includes(QUERY));
+function rowsOf(v){ let a = RECS.filter(r => (!v.filter || v.filter(r)) && qmatch(r)); if (v.sort) a = a.slice().sort(v.sort); return a; }
+const svgEl = (w,h,inner) => `<svg width="100%" viewBox="0 0 ${w} ${h}" style="display:block;overflow:visible">${inner}</svg>`;
+function niceMax(m){ if (m <= 0) return 1; const p = Math.pow(10, Math.floor(Math.log10(m))); for (const k of [1,1.25,1.5,2,2.5,3,4,5,6,8,10]) { if (k*p >= m) return k*p; } return 10*p; }
+const niceTicks = max => Array.from({length:5},(_,i) => Math.round(max/4*i*100)/100);
+const pad2 = n => String(n).padStart(2,'0');
+const todayKey = () => { const t = new Date(); return `${t.getFullYear()}-${pad2(t.getMonth()+1)}-${pad2(t.getDate())}`; };
+
+/* ---------- 7. 탭 ---------- */
+function renderTabs(){
+  const shown = 6, tabs = $('#tabs');
+  let h = VIEWS.slice(0, shown).map((v,i) => `<button class="tab${i===CUR?' on':''}" data-i="${i}">${ICON[v.t]}<span>${esc(v.n)}</span></button>`).join('');
+  const rest = VIEWS.slice(shown);
+  if (CUR >= shown) h += `<button class="tab on" data-i="${CUR}">${ICON[VIEWS[CUR].t]}<span>${esc(VIEWS[CUR].n)}</span></button>`;
+  h += `<div class="more"><button class="tab" id="moreBtn">${rest.length}개 더 보기</button><div class="menu" id="moreMenu" hidden>${rest.map((v,j) => `<button class="tab${shown+j===CUR?' on':''}" data-i="${shown+j}">${ICON[v.t]}<span>${esc(v.n)}</span></button>`).join('')}</div></div>`;
+  tabs.innerHTML = h;
+  tabs.querySelectorAll('[data-i]').forEach(b => b.onclick = () => go(+b.dataset.i));
+  $('#moreBtn').onclick = e => { e.stopPropagation(); const m = $('#moreMenu'); m.hidden = !m.hidden; };
+}
+function go(i){ CUR = i; if (location.hash.slice(1) !== VIEWS[i].h) location.hash = VIEWS[i].h; renderTabs(); render(); saveHot(); }
+document.addEventListener('click', () => { const m = $('#moreMenu'); if (m) m.hidden = true; });
+addEventListener('hashchange', () => { const i = VIEWS.findIndex(v => v.h === location.hash.slice(1)); if (i >= 0 && i !== CUR) { CUR = i; renderTabs(); render(); } });
+
+/* ---------- 8. 표 ---------- */
+function tableHTML(rows, cols){
+  const total = cols.reduce((s,c) => s + c[1], 0);
+  // ID Code 열(과 그 왼쪽 열)은 옆으로 넘겨도 고정
+  const ti = cols.findIndex(c => ptype(c[0]) === 'title'), lefts = []; let acc = 0; cols.forEach((c,i) => { lefts[i] = acc; acc += c[1]; });
+  const fz = i => i <= ti ? ` fz${i === ti ? ' fzl' : ''}" style="left:${lefts[i]}px` : '';
+  let h = `<table class="nt" style="width:${total}px"><colgroup>${cols.map(c => `<col style="width:${c[1]}px">`).join('')}</colgroup><thead><tr>${cols.map((c,i) => `<th class="${fz(i)}" title="${esc(c[0])}"><span class="ti">${TICON[ptype(c[0])]||'Σ'}</span>${esc(c[0])}</th>`).join('')}</tr></thead><tbody>`;
+  for (const r of rows){
+    h += `<tr class="r" data-id="${esc(r._id)}">` + cols.map((c,i) => {
+      const n = c[0], ttl = ptype(n) === 'title';
+      return `<td class="${ttl?'ttl':''}${isNum(n)?' num':''}${fz(i)}" title="${esc(typeof r[n]==='string'?r[n]:'')}">${ttl ? `<span class="doc">${esc(r._icon || '🗎')}</span>` : ''}${cell(r, n)}</td>`;
+    }).join('') + '</tr>';
+  }
+  return h + '</tbody></table>';
+}
+function renderTable(v){
+  const rows = rowsOf(v); let h = '';
+  if (v.group){
+    const g = v.group, groups = new Map(), order = OPTORDER[g];
+    if (order) order.forEach(o => groups.set(o, []));
+    for (const r of rows){ const k = r[g] || ''; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(r); }
+    let keys = [...groups.keys()].filter(k => groups.get(k).length);
+    if (!order) keys.sort((a,b) => a === '' ? -1 : b === '' ? 1 : a.localeCompare(b, 'ko'));
+    for (const k of keys){
+      const label = k === '' ? `${esc(g)} 없음` : (OPT[g] ? pill(g, k) : esc(k));
+      h += `<div class="grp"><span class="tg">▼</span>${label}<span class="cnt">${groups.get(k).length}</span></div><div class="tblwrap">${tableHTML(groups.get(k), v.cols)}</div>`;
+    }
+    h = `<div class="grpwrap">${h}</div><div class="count">${keys.length ? '' : '결과 없음 · '}그룹 ${keys.length}개 · 개수 ${rows.length}</div>`;
+  } else h = `<div class="tblwrap">${tableHTML(rows, v.cols)}</div><div class="count">개수 ${rows.length}</div>`;
+  h = `<div class="hscroll"><span>옆으로 보기 (Shift+휠도 가능)</span><button id="hsL" aria-label="왼쪽으로">◀</button><button id="hsR" aria-label="오른쪽으로">▶</button><button id="hsE" aria-label="오른쪽 끝으로">끝 ▶▶</button><button id="hsS" aria-label="처음으로">◀◀ 처음</button></div>` + h;
+  $('#view').innerHTML = h;
+  const wraps = [...$('#view').querySelectorAll('.tblwrap')];
+  const scrollAll = f => { const w = wraps.find(x => x.offsetParent); if (w) w.scrollTo({ left: f(w), behavior: 'smooth' }); };
+  $('#hsL').onclick = () => scrollAll(w => w.scrollLeft - w.clientWidth * .7);
+  $('#hsR').onclick = () => scrollAll(w => w.scrollLeft + w.clientWidth * .7);
+  $('#hsE').onclick = () => scrollAll(w => w.scrollWidth);
+  $('#hsS').onclick = () => scrollAll(() => 0);
+  // 그룹 표끼리 가로 위치 맞추기
+  let syncing = false;
+  wraps.forEach(w => w.addEventListener('scroll', () => { if (syncing) return; syncing = true; wraps.forEach(o => { if (o !== w && o.offsetParent) o.scrollLeft = w.scrollLeft; }); syncing = false; }, { passive: true }));
+  $('#view').querySelectorAll('.grp .tg').forEach(t => t.onclick = () => { const w = t.parentElement.nextElementSibling; const hid = w.style.display === 'none'; w.style.display = hid ? '' : 'none'; t.textContent = hid ? '▼' : '▶'; });
+}
+
+/* ---------- 9. 보드·달력 ---------- */
+function cardHTML(r, props){
+  let h = `<div class="card" data-id="${esc(r._id)}"><div class="ct">${esc(r._icon || '🗎')} ${esc(r['ID Code'] || '제목 없음')}</div>`;
+  for (const p of props){ if (p === 'ID Code') continue; const c = cell(r, p); if (!c) continue; h += `<div class="ln">${isNum(p) ? `<span class="lb">${esc(p)}</span>` : ''}${c}</div>`; }
+  return h + '</div>';
+}
+function renderBoard(v){
+  const rows = rowsOf(v), by = v.by, order = OPTORDER[by] || [];
+  const cols = order.map(o => [o, rows.filter(r => Array.isArray(r[by]) ? r[by].includes(o) : r[by] === o)]).filter(c => c[1].length);
+  $('#view').innerHTML = `<div class="board">${cols.map(([k, rs]) => `<div class="col"><div class="colhd">${pill(by, k)}<span class="cnt">${rs.length}</span></div><div class="colbody">${rs.map(r => cardHTML(r, v.props)).join('')}</div></div>`).join('')}</div>`;
+}
+let CALM = null;
+function renderCalendar(v){
+  const today = new Date(); if (!CALM) CALM = new Date(today.getFullYear(), today.getMonth(), 1);
+  const y = CALM.getFullYear(), m = CALM.getMonth(), byDay = {};
+  for (const r of rowsOf(v)){ const d = r[v.by]; if (d) (byDay[d] = byDay[d] || []).push(r); }
+  const start = new Date(y, m, 1 - new Date(y, m, 1).getDay()), tk = todayKey();
+  let cells = '';
+  for (let i = 0; i < 42; i++){
+    const d = new Date(y, m, 1 - new Date(y, m, 1).getDay() + i);
+    if (i >= 35 && d.getMonth() !== m) break;
+    const key = `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;
+    cells += `<div class="day${d.getMonth()!==m?' out':''}" data-day="${key}"><div class="dn${key===tk?' today':''}"><span>${d.getDate()===1 ? `${d.getMonth()+1}월 1일` : d.getDate()}</span></div>${(byDay[key]||[]).map(r => cardHTML(r, v.props)).join('')}</div>`;
+  }
+  $('#view').innerHTML = `<div class="calhd"><div class="m">${y}년 ${m+1}월</div><div class="calnav"><button id="cp" aria-label="이전 달">‹</button><button id="ct">오늘</button><button id="cn" aria-label="다음 달">›</button></div></div><div class="cal">${['일','월','화','수','목','금','토'].map(d => `<div class="dow">${d}</div>`).join('')}${cells}</div>`;
+  $('#cp').onclick = () => { CALM = new Date(y, m-1, 1); renderCalendar(v); };
+  $('#cn').onclick = () => { CALM = new Date(y, m+1, 1); renderCalendar(v); };
+  $('#ct').onclick = () => { CALM = null; renderCalendar(v); };
+  bindCalendarDrag(v);
+}
+/* 달력 카드 끌어서 차기 상담예정일 바꾸기. 끌면서 ‹ › 위에 잠깐 올리면 달이 넘어감 */
+let DRAG = null, NAV_T = null, SUPPRESS_CLICK = false;
+function bindCalendarDrag(v){
+  const cal = $('#view .cal'); if (!cal) return;
+  cal.addEventListener('pointerdown', e => {
+    const c = e.target.closest('.card'); if (!c || e.button !== 0) return;
+    DRAG = { id: c.dataset.id, card: c, x: e.clientX, y: e.clientY, on: false, ghost: null, v };
+  });
+}
+function dayAt(x, y){ const el = document.elementFromPoint(x, y); return el && el.closest('.cal .day'); }
+function clearDrop(){ document.querySelectorAll('.cal .drop').forEach(x => x.classList.remove('drop')); }
+document.addEventListener('pointermove', e => {
+  if (!DRAG) return;
+  if (!DRAG.on){
+    if (Math.abs(e.clientX - DRAG.x) + Math.abs(e.clientY - DRAG.y) < 6) return;
+    DRAG.on = true; hideTip();
+    const g = DRAG.card.cloneNode(true); const r = DRAG.card.getBoundingClientRect();
+    Object.assign(g.style, { position:'fixed', zIndex:70, width: r.width + 'px', pointerEvents:'none', opacity:.85, boxShadow:'0 8px 24px rgba(15,15,15,.25)', transform:'rotate(2deg)' });
+    document.body.appendChild(g); DRAG.ghost = g; DRAG.dx = e.clientX - r.left; DRAG.dy = e.clientY - r.top;
+    document.querySelectorAll(`.cal .card[data-id="${CSS.escape(DRAG.id)}"]`).forEach(x => x.classList.add('dragging'));
+    document.body.style.userSelect = 'none';
+  }
+  e.preventDefault();
+  DRAG.ghost.style.left = (e.clientX - DRAG.dx) + 'px'; DRAG.ghost.style.top = (e.clientY - DRAG.dy) + 'px';
+  clearDrop(); const d = dayAt(e.clientX, e.clientY); if (d) d.classList.add('drop');
+  // ‹ › 위에 잠깐 머물면 달 넘김
+  const nav = document.elementFromPoint(e.clientX, e.clientY)?.closest('#cp,#cn');
+  if (nav && !NAV_T) NAV_T = setTimeout(() => { NAV_T = null; if (!DRAG) return; CALM = new Date(CALM.getFullYear(), CALM.getMonth() + (nav.id === 'cn' ? 1 : -1), 1); renderCalendar(DRAG.v); }, 600);
+  if (!nav && NAV_T) { clearTimeout(NAV_T); NAV_T = null; }
+});
+function endDrag(e, cancel){
+  if (!DRAG) return; const D = DRAG; DRAG = null; clearTimeout(NAV_T); NAV_T = null;
+  if (!D.on) return;
+  D.ghost.remove(); clearDrop(); document.body.style.userSelect = '';
+  document.querySelectorAll('.cal .dragging').forEach(x => x.classList.remove('dragging'));
+  SUPPRESS_CLICK = true; setTimeout(() => SUPPRESS_CLICK = false, 0);
+  if (cancel) return;
+  const d = dayAt(e.clientX, e.clientY); if (d) moveNext(D.id, d.dataset.day, D.v);
+}
+document.addEventListener('pointerup', e => endDrag(e, false));
+document.addEventListener('pointercancel', e => endDrag(e, true));
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && DRAG) endDrag(e, true); });
+async function moveNext(id, day, v){
+  const r = RECS.find(x => x._id === id); if (!r || !day || r['차기 상담예정일 1'] === day) return renderCalendar(v);
+  const before = r['차기 상담예정일 1'];
+  r['차기 상담예정일 1'] = day; r['차기 상담예정일(달력용) 1'] = day; renderCalendar(v);
+  $('#status').textContent = `${r['ID Code']} → ${day} 저장 중…`;
+  try { if (!DB) throw new Error('저장소 연결 안 됨'); await DB.doc('consults/' + id).update({ next: day }); $('#status').textContent = `${r['ID Code']} 차기 상담 ${day}로 변경됨`; }
+  catch (err) { r['차기 상담예정일 1'] = before; r['차기 상담예정일(달력용) 1'] = before; renderCalendar(v); $('#status').textContent = '변경 실패: ' + (err && err.message || err); }
+}
+
+/* ---------- 10. 차트 ---------- */
+function groupCount(rows, prop, opts = {}){
+  const m = new Map(), multi = ptype(prop) === 'multi_select';
+  for (const r of rows){ for (const x of (multi ? (r[prop]||[]) : [r[prop]])){ if (x == null || x === '') continue; m.set(x, (m.get(x)||0) + 1); } }
+  let keys;
+  if (opts.order) keys = opts.order.filter(k => m.has(k));
+  else { keys = [...m.keys()]; const oo = OPTORDER[prop]; if (opts.sortAsc || !oo) keys.sort((a,b) => a.localeCompare(b,'ko')); else keys.sort((a,b) => oo.indexOf(a) - oo.indexOf(b)); }
+  return keys.map(k => [k, m.get(k)]);
+}
+function donutSVG(groups, theme, unit){
+  const total = groups.reduce((s,g) => s + g[1], 0);
+  let colors;
+  if (theme === 'colorful') colors = themeColors('colorful', groups.length);
+  else { colors = Array(groups.length); const tc = themeColors(theme, groups.length); groups.map((g,i)=>[i,g[1]]).sort((a,b)=>b[1]-a[1]).forEach(([i],j) => colors[i] = tc[j]); }
+  const cx = 150, cy = 115, R = 62, th = 11, P = (a, r) => [cx + r*Math.cos(a), cy + r*Math.sin(a)];
+  let a0 = -Math.PI/2, arcs = '', labels = '';
+  groups.forEach((g, i) => {
+    const frac = total ? g[1]/total : 0, a1 = a0 + frac * Math.PI * 2, gap = groups.length > 1 ? 0.012 : 0;
+    const s = a0 + gap, e = Math.max(s, a1 - gap), [x1,y1] = P(s,R), [x2,y2] = P(e,R);
+    const d = frac >= .999 ? `M${cx} ${cy-R} A${R} ${R} 0 1 1 ${cx-0.01} ${cy-R}` : `M${x1} ${y1} A${R} ${R} 0 ${(e-s) > Math.PI ? 1 : 0} 1 ${x2} ${y2}`;
+    arcs += `<path d="${d}" fill="none" stroke="${colors[i]}" stroke-width="${th}" data-tip="${esc(g[0])}|${g[1]} ${unit}|${(frac*100).toFixed(1)}%"/>`;
+    const am = (a0 + a1)/2, [lx1,ly1] = P(am, R + 8), [lx2,ly2] = P(am, R + 30), right = Math.cos(am) >= 0, dn = Math.sin(am) > 0, tx = lx2 + (right?4:-4), an = right ? 'start' : 'end';
+    labels += `<path d="M${lx1} ${ly1} L${lx2} ${ly2}" stroke="#c9c8c4" fill="none"/><text x="${tx}" y="${ly2 + (dn ? 10 : -4)}" font-size="9.5" fill="rgba(55,53,47,.65)" text-anchor="${an}">${esc(g[0])}</text><text x="${tx}" y="${ly2 + (dn ? 22 : 8)}" font-size="9.5" fill="rgba(55,53,47,.65)" text-anchor="${an}">${g[1]} (${(frac*100).toFixed(frac===1?0:1)}%)</text>`;
+    a0 = a1;
+  });
+  return svgEl(300, 230, arcs + labels + `<text x="${cx}" y="${cy+8}" text-anchor="middle" font-size="30" font-weight="500" fill="#37352f">${total}</text><text x="${cx}" y="${cy+28}" text-anchor="middle" font-size="10" fill="rgba(55,53,47,.55)">${unit}</text>`);
+}
+function columnSVG(groups, theme, unit, opt = {}){
+  const W = opt.w || 520, H = opt.h || 240, padL = 40, padB = opt.rotate ? 62 : 28, padT = 18, padR = 8;
+  const max = niceMax(Math.max(1, ...groups.map(g => g[1]))), pw = W - padL - padR, ph = H - padT - padB, n = groups.length || 1, bw = Math.min(14, pw / n * .5);
+  const colors = theme === 'colorful' ? themeColors('colorful', n) : Array(n).fill(MONO[theme]);
+  let s = '';
+  niceTicks(max).forEach(t => { const y = padT + ph - t/max*ph; s += `<line x1="${padL}" x2="${W-padR}" y1="${y}" y2="${y}" stroke="${t===0?'#d5d4d0':'#efefed'}"/><text x="${padL-8}" y="${y+3}" font-size="10" text-anchor="end" fill="rgba(55,53,47,.5)">${t}</text>`; });
+  groups.forEach((g,i) => {
+    const cx = padL + pw/n*(i+.5), h = g[1]/max*ph, y = padT + ph - h, rr = Math.min(3, h, bw/2);
+    s += `<path d="M${cx-bw/2} ${padT+ph} V${y+rr} Q${cx-bw/2} ${y} ${cx-bw/2+rr} ${y} H${cx+bw/2-rr} Q${cx+bw/2} ${y} ${cx+bw/2} ${y+rr} V${padT+ph}Z" fill="${colors[i]}"/>`;
+    s += `<rect x="${cx - pw/n/2}" y="${padT}" width="${pw/n}" height="${ph}" fill="transparent" data-tip="${esc(g[0])}|${g[1]} ${unit}|"/>`;
+    s += `<text x="${cx}" y="${y-6}" font-size="10" text-anchor="middle" fill="rgba(55,53,47,.65)">${g[1]}</text>`;
+    s += opt.rotate ? `<text transform="translate(${cx+4},${padT+ph+12}) rotate(-40)" font-size="10" text-anchor="end" fill="rgba(55,53,47,.65)">${esc(g[0])}</text>` : `<text x="${cx}" y="${padT+ph+16}" font-size="10.5" text-anchor="middle" fill="rgba(55,53,47,.65)">${esc(g[0])}</text>`;
+  });
+  return svgEl(W, H, s);
+}
+function barSVG(groups, theme, unit, stack){
+  const W = 520, rowH = 22, padL = 84, padR = 34, padT = 6, H = padT + groups.length*rowH + 26;
+  const max = niceMax(Math.max(1, ...groups.map(g => g[1]))), pw = W - padL - padR;
+  let s = '';
+  niceTicks(max).forEach(t => { const x = padL + t/max*pw; s += `<line x1="${x}" x2="${x}" y1="${padT}" y2="${padT+groups.length*rowH}" stroke="#efefed"/><text x="${x}" y="${H-8}" font-size="10" text-anchor="middle" fill="rgba(55,53,47,.5)">${t}</text>`; });
+  groups.forEach((g,i) => {
+    const y = padT + i*rowH + 6;
+    s += `<text x="${padL-6}" y="${y+8}" font-size="10.5" text-anchor="end" fill="rgba(55,53,47,.7)">${esc(g[0])}</text>`;
+    if (stack){ let x = padL; g[2].forEach(([k,c]) => { const w = c/max*pw; s += `<rect x="${x}" y="${y}" width="${Math.max(0,w-1)}" height="8" rx="1.5" fill="${stack[k]}" data-tip="${esc(g[0])} · ${esc(k)}|${c} ${unit}|"/>`; x += w; }); }
+    else s += `<rect x="${padL}" y="${y}" width="${g[1]/max*pw}" height="8" rx="2" fill="${MONO[theme]}" data-tip="${esc(g[0])}|${g[1]} ${unit}|"/>`;
+    s += `<text x="${padL + g[1]/max*pw + 5}" y="${y+8}" font-size="10" fill="rgba(55,53,47,.65)">${g[1]}</text>`;
+  });
+  return svgEl(W, H, s);
+}
+function lineSVG(points, color, unit, showLabels){
+  if (!points.length) return '<div class="count">표시할 값이 없습니다.</div>';
+  const W = 900, H = 300, padL = 44, padR = 16, padT = 20, padB = 46, pw = W - padL - padR, ph = H - padT - padB, n = points.length;
+  const max = niceMax(Math.max(...points.map(p => p[1])) * 1.05);
+  const X = i => padL + (n === 1 ? pw/2 : pw * i/(n-1)), Y = v => padT + ph - v/max*ph;
+  let s = '';
+  niceTicks(max).forEach(t => { const y = Y(t); s += `<line x1="${padL}" x2="${W-padR}" y1="${y}" y2="${y}" stroke="${t===0?'#d5d4d0':'#efefed'}"/><text x="${padL-8}" y="${y+3}" font-size="10" text-anchor="end" fill="rgba(55,53,47,.5)">${t}</text>`; });
+  const P = points.map((p,i) => [X(i), Y(p[1])]);
+  let d = `M${P[0][0]} ${P[0][1]}`;
+  for (let i = 0; i < P.length-1; i++){ const p0 = P[i-1]||P[i], p1 = P[i], p2 = P[i+1], p3 = P[i+2]||p2, t = .18; d += ` C${p1[0]+(p2[0]-p0[0])*t} ${p1[1]+(p2[1]-p0[1])*t} ${p2[0]-(p3[0]-p1[0])*t} ${p2[1]-(p3[1]-p1[1])*t} ${p2[0]} ${p2[1]}`; }
+  s += `<path d="${d}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round"/>`;
+  const every = Math.max(1, Math.ceil(n / 14)), hw = n === 1 ? pw : pw/(n-1);
+  P.forEach((p,i) => {
+    const val = Math.round(points[i][1]*10)/10;
+    if (showLabels) s += `<text x="${p[0]}" y="${p[1]-9}" font-size="10" text-anchor="middle" fill="rgba(55,53,47,.65)">${val}</text>`;
+    if (i % every === 0 || i === n-1) s += `<text transform="translate(${p[0]},${padT+ph+14}) rotate(-35)" font-size="9.5" text-anchor="end" fill="rgba(55,53,47,.55)">${esc(points[i][0].slice(2))}</text>`;
+    s += `<circle cx="${p[0]}" cy="${p[1]}" r="${n > 60 ? 2 : 3.5}" fill="${color}" stroke="#fff" stroke-width="1.5"/><rect x="${p[0]-hw/2}" y="${padT}" width="${hw}" height="${ph}" fill="transparent" data-tip="${esc(points[i][0])}|${val} ${unit}|${points[i][2]}"/>`;
+  });
+  return svgEl(W, H, s);
+}
+function bindTips(root){
+  root.querySelectorAll('[data-tip]').forEach(el => {
+    el.addEventListener('mousemove', e => { const [a,b,c] = el.dataset.tip.split('|'); showTip(e, `<b>${a}</b><br>${b}${c ? ' · ' + c : ''}`); });
+    el.addEventListener('mouseleave', hideTip);
+  });
+}
+const legendHTML = (keys, colors) => `<div class="legend">${keys.map((k,i) => `<span><i style="background:${colors[i]}"></i>${esc(k)}</span>`).join('')}</div>`;
+let TREND_ID = '';
+function renderChartView(v){
+  const c = v.chart, rows = rowsOf(v), el = $('#view');
+  if (c.type === 'donut'){
+    let g = groupCount(rows, c.group, {sortAsc: c.sortAsc}); if (c.mainSort === 'y-desc') g = g.slice().sort((a,b) => b[1]-a[1]);
+    el.innerHTML = `<div style="max-width:520px;margin:20px auto">${donutSVG(g, c.theme, c.unit)}${legendHTML(g.map(x=>x[0]), themeColors(c.theme, g.length))}</div>`;
+  } else {
+    const ids = [...new Set(RECS.map(r => r['ID Code']).filter(Boolean))].sort((a,b) => a.localeCompare(b,'ko'));
+    const src = TREND_ID ? rows.filter(r => r['ID Code'] === TREND_ID) : rows, m = new Map();
+    for (const r of src){ const d = r['상담일자'], y = r[c.y]; if (!d || y == null || !/^\d{4}-\d{2}-\d{2}/.test(d)) continue; const a = m.get(d) || [0,0]; a[0] += y; a[1]++; m.set(d, a); }
+    const pts = [...m.entries()].sort((a,b) => a[0].localeCompare(b[0])).map(([d,[s,n]]) => [d, s/n, n + '건']);
+    el.innerHTML = `<div class="ctl"><label for="trendSel">대상</label><select id="trendSel"><option value="">전체 (상담일별 평균)</option>${ids.map(i => `<option${i===TREND_ID?' selected':''}>${esc(i)}</option>`).join('')}</select><span>${esc(c.y)} · ${c.unit}</span></div>${lineSVG(pts, MONO[c.theme], c.unit, pts.length <= 20)}`;
+    $('#trendSel').onchange = e => { TREND_ID = e.target.value; renderChartView(v); };
+  }
+  bindTips(el);
+}
+
+/* ---------- 11. 대시보드 ---------- */
+function renderDashboard(){
+  const all = RECS.filter(qmatch), tk = todayKey(), ym = tk.slice(0,7), yy = tk.slice(0,4);
+  const inM = r => str(r['상담일자']).startsWith(ym), inY = r => str(r['상담일자']).startsWith(yy), hosp = r => (r['의료 기관 연계']||[]).includes('병원 연계');
+  const donutW = (title, rows, theme) => { let g = groupCount(rows, '상담 구분', {sortAsc:true}); if (theme === 'blue') g = g.slice().sort((a,b)=>b[1]-a[1]); return `<div class="wd"><div class="wt">${title}</div><div class="wb">${donutSVG(g, theme, '건')}</div></div>`; };
+  const mL = `${+yy}년 ${+ym.slice(5,7)}월`;
+  const cyc = groupCount(all, '상담주기', {order:['일일측정','1회/1주','1회/2주','1회/3주','1회/월','1회/3개월','종료']});
+  const co = groupCount(all, '협력사명').sort((a,b) => b[1]-a[1]);
+  const vul = groupCount(all, '취약근로자 분류', {order:['고혈압','당뇨','이상지질혈증','기타','고혈압전단계','당뇨전단계','이상지질혈증주의','55세 이상','고령자','초고령자']});
+  const lv = all.filter(latestVuln), coV = groupCount(lv, '협력사명').sort((a,b) => b[1]-a[1]);
+  const sk = [...new Set(lv.map(r => r['협력사명']).filter(Boolean))].sort((a,b) => a.localeCompare(b,'ko')), sc = {}; sk.forEach((k,i) => sc[k] = COLORFUL[i % COLORFUL.length]);
+  const vf = ['고혈압','당뇨','이상지질혈증','55세 이상','고령자','초고령자'].map(f => { const rs = lv.filter(r => (r['취약근로자 분류']||[]).includes(f)); return [f, rs.length, sk.map(k => [k, rs.filter(r => r['협력사명'] === k).length]).filter(s => s[1])]; }).filter(g => g[1]);
+  $('#view').innerHTML = `<div class="dash">
+    <div class="drow" style="grid-template-columns:repeat(4,minmax(0,1fr))">${donutW(`총 상담 건수(${mL})`, all.filter(inM), 'blue')}${donutW(`총 상담 건수(${yy}년 누계)`, all.filter(inY), 'colorful')}${donutW(`병원 연계 건수(${mL})`, all.filter(r => inM(r) && hosp(r)), 'red')}${donutW(`병원 연계 건수(${yy}년 누계)`, all.filter(r => inY(r) && hosp(r)), 'green')}</div>
+    <div class="drow" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="wd"><div class="wt">관리 상태별 건수</div><div class="wb">${columnSVG(cyc, 'colorful', '건')}</div></div><div class="wd"><div class="wt">협력사별 상담 건수</div><div class="wb">${columnSVG(co, 'blue', '건', {rotate:true})}</div></div></div>
+    <div class="drow" style="grid-template-columns:minmax(0,1fr)"><div class="wd"><div class="wt">취약요인별 상담 건수(중복 포함)</div><div class="wb">${columnSVG(vul, 'colorful', '건', {w:1060, h:240})}</div></div></div>
+    <div class="drow" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="wd"><div class="wt">협력사별 취약근로자 수 (최근 상담)</div><div class="wb">${barSVG(coV, 'blue', '명')}<div class="cap">근로자별 최신 상담이 취약근로자이며 상담주기가 종료가 아닌 대상자 기준.</div></div></div>
+    <div class="wd"><div class="wt">취약요인별 실제 대상자 수 · 협력사 구분 (최근 상담)</div><div class="wb">${barSVG(vf, 'colorful', '명', sc)}${legendHTML(sk, sk.map(k => sc[k]))}<div class="cap">근로자별 최신 상담 기준, 종료 제외. 요인 간 중복 가능.</div></div></div></div></div>`;
+  bindTips($('#view'));
+}
+
+/* ---------- 12. 상세·편집 ---------- */
+let PEEK = null;   // {mode:'view'|'edit'|'new', id, draft}
+const EDITABLE = ['성명','생년월일','상담일자', ...FULL_COLS.map(c => c[0]).filter(n => !['ID Code','상담일자','생년월일','원본 건강상담일지'].includes(n) && ptype(n) !== 'formula'), '혈당 채점 제외','특검 최신 관리대상','차기 상담예정일(기존 텍스트)'];
+const propRow = (n, v) => `<div class="pr"><div class="k"><span class="ti">${TICON[ptype(n)]||'Σ'}</span>${esc(n)}</div><div class="v">${v}</div></div>`;
+function openPeek(id){ PEEK = {mode:'view', id}; drawPeek(); }
+function closePeek(){ PEEK = null; $('#peek').classList.remove('on'); $('#scrim').classList.remove('on'); saveHot(); }
+function drawPeek(){
+  const p = $('#peek'); if (!PEEK) return closePeek();
+  p.classList.add('on'); $('#scrim').classList.add('on');
+  if (PEEK.mode === 'view'){
+    const r = RECS.find(x => x._id === PEEK.id); if (!r) { p.innerHTML = `<div class="ph"><button id="pc">» 닫기</button></div><div class="pb msg">이 기록은 삭제되었습니다.</div>`; $('#pc').onclick = closePeek; return; }
+    const shown = FULL_COLS.map(c => c[0]).filter(n => n !== 'ID Code');
+    p.innerHTML = `<div class="ph"><button id="pc" title="닫기">»</button><span>N49-HCS</span><span class="sp"></span><button id="pe">편집</button><button id="pd" class="danger">삭제</button></div><div class="pb">
+      <div style="font-size:40px">${esc(r._icon || '🗎')}</div><h1>${esc(r['ID Code'] || '제목 없음')}</h1>
+      ${shown.map(n => propRow(n, cell(r, n) || '<span class="empty">비어 있음</span>')).join('')}
+      <button class="hidebtn" id="hb">⌄ 숨겨진 속성 ${HIDDEN_FULL.length}개</button><div id="hp" hidden>${HIDDEN_FULL.map(n => propRow(n, cell(r, n) || '<span class="empty">비어 있음</span>')).join('')}</div>
+      <div class="body-sep"></div>${r._body.length ? r._body.map(t => `<p>${esc(t)}</p>`).join('') : '<p class="empty">본문 없음</p>'}</div>`;
+    $('#pc').onclick = closePeek; $('#hb').onclick = () => { $('#hp').hidden = !$('#hp').hidden; };
+    $('#pe').onclick = () => { PEEK = {mode:'edit', id:r._id, draft:draftOf(r)}; drawPeek(); saveHot(); };
+    $('#pd').onclick = e => { const b = e.currentTarget; if (b.dataset.sure) return removeRec(r._id, b); b.dataset.sure = 1; b.textContent = '한 번 더 누르면 삭제'; setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; b.textContent = '삭제'; } }, 4000); };
+  } else drawForm();
+}
+function draftOf(r){ const d = {}; for (const n of EDITABLE) d[n] = Array.isArray(r[n]) ? r[n].slice() : r[n]; d['상담일자'] = r['상담일자'] || ''; return d; }
+function blankDraft(){ const d = {}; for (const n of EDITABLE) d[n] = ptype(n) === 'multi_select' ? [] : ptype(n) === 'checkbox' ? false : null; d['상담일자'] = todayKey(); return d; }
+function ageOf(birth, date){
+  const b = String(birth||'').replace(/\D/g,''); if (b.length !== 6 || !date) return null;
+  const yy = +b.slice(0,2), cur = +String(date).slice(0,4) % 100; const y = (yy > cur ? 1900 : 2000) + yy, mm = +b.slice(2,4), dd = +b.slice(4,6);
+  const [Y,M,D] = String(date).split('-').map(Number); let a = Y - y; if (M < mm || (M === mm && D < dd)) a--; return a;
+}
+function fieldHTML(n, v){
+  const t = ptype(n), id = 'f_' + KEY[n];
+  if (t === 'multi_select') return `<div class="chips" id="${id}">${(OPTORDER[n]||[]).concat((v||[]).filter(x => !(OPTORDER[n]||[]).includes(x))).map(o => `<label><input type="checkbox" value="${esc(o)}"${(v||[]).includes(o)?' checked':''}>${pill(n, o)}</label>`).join('')}</div><input type="text" id="${id}_add" placeholder="다른 항목 추가 (쉼표로 구분)">`;
+  if (t === 'select') return `<input type="text" id="${id}" list="${id}_l" value="${esc(v ?? '')}" autocomplete="off"><datalist id="${id}_l">${(OPTORDER[n]||[]).map(o => `<option value="${esc(o)}">`).join('')}</datalist>`;
+  if (t === 'number') return `<input type="number" step="any" inputmode="decimal" id="${id}" value="${v ?? ''}">`;
+  if (t === 'checkbox') return `<input type="checkbox" id="${id}"${v ? ' checked' : ''}>`;
+  if (t === 'date' || n === '상담일자') return `<input type="date" id="${id}" value="${esc(v ?? '')}">`;
+  if (LONG.includes(n)) return `<textarea id="${id}">${esc(v ?? '')}</textarea>`;
+  return `<input type="text" id="${id}" value="${esc(v ?? '')}"${n === '생년월일' ? ' inputmode="numeric" placeholder="예: 700222"' : ''}${n === '유비오맥파' ? ' placeholder="예: -27/C/48"' : ''}>`;
+}
+function readForm(){
+  const d = {};
+  for (const n of EDITABLE){
+    const t = ptype(n), id = 'f_' + KEY[n], el = document.getElementById(id); if (!el) continue;
+    if (t === 'multi_select'){ const vals = [...el.querySelectorAll('input:checked')].map(i => i.value); const add = document.getElementById(id + '_add').value.split(',').map(s => s.trim()).filter(Boolean); d[n] = [...new Set(vals.concat(add))]; }
+    else if (t === 'checkbox') d[n] = el.checked;
+    else if (t === 'number') d[n] = el.value === '' ? null : Number(el.value);
+    else d[n] = el.value.trim() === '' ? null : el.value.trim();
+  }
+  return d;
+}
+function drawForm(){
+  const p = $('#peek'), d = PEEK.draft, isNew = PEEK.mode === 'new';
+  const code = d['성명'] && d['생년월일'] ? `${String(d['성명']).trim()}(${String(d['생년월일']).trim()})` : '';
+  p.innerHTML = `<div class="ph"><button id="pc">취소</button><span>${isNew ? '새 상담 기록' : '상담 기록 편집'}</span><span class="sp"></span><span id="ferr" class="err"></span><button id="ps" class="pri">저장</button></div><div class="pb">
+    <h1 id="fcode">${esc(code || '새 상담 기록')}</h1>
+    ${EDITABLE.map(n => propRow(n, fieldHTML(n, d[n]) + (n === '만 나이' ? '<div class="hint">생년월일·상담일자로 자동 계산, 직접 고칠 수 있음</div>' : ''))).join('')}
+    <div class="hint" style="margin-top:14px">ID Code는 「성명(생년월일)」로 자동 생성됩니다. 점수·판정 항목은 저장 후 자동 계산됩니다.</div></div>`;
+  $('#pc').onclick = () => { PEEK = isNew ? null : {mode:'view', id:PEEK.id}; PEEK ? drawPeek() : closePeek(); saveHot(); };
+  $('#ps').onclick = saveForm;
+  p.oninput = e => {
+    PEEK.draft = readForm();
+    const dd = PEEK.draft;
+    if (e.target.id === 'f_birth' || e.target.id === 'f_date'){ const a = ageOf(dd['생년월일'], dd['상담일자']); if (a != null) { $('#f_age').value = a; dd['만 나이'] = a; } }
+    $('#fcode').textContent = dd['성명'] && dd['생년월일'] ? `${dd['성명']}(${dd['생년월일']})` : '새 상담 기록';
+    saveHot();
+  };
+  p.onchange = p.oninput;
+}
+let DB = null;
+async function saveForm(){
+  const d = readForm(), errEl = $('#ferr');
+  if (!d['성명'] || !d['생년월일'] || !d['상담일자']) { errEl.textContent = '성명·생년월일·상담일자는 꼭 입력하세요'; return; }
+  if (!DB) { errEl.textContent = '저장소에 연결되지 않았습니다'; return; }
+  const isNew = PEEK.mode === 'new', old = isNew ? null : RECS.find(r => r._id === PEEK.id);
+  const doc = {};
+  for (const [k,n,t] of FIELDS){
+    let v = (n in d) ? d[n] : (old ? old[n] : null);
+    if (n === 'ID Code') v = `${String(d['성명']).trim()}(${String(d['생년월일']).trim()})`;
+    if (n === '순번') v = old ? old['순번'] : Math.max(0, ...RECS.map(r => r['순번'] || 0)) + 1;
+    if (n === '원본 건강상담일지') v = old ? !!old[n] : false;
+    if (v === null || v === undefined || (Array.isArray(v) && !v.length && t !== 'multi_select')) continue;
+    doc[k] = v;
+  }
+  // NEW 표시는 그 근로자의 첫 상담 기록에만
+  if (old && old._icon) doc.icon = old._icon; else if (isNew && !RECS.some(r => r['ID Code'] === doc.code)) doc.icon = '🆕';
+  if (old && old._body.length) doc.body = old._body;
+  doc.created = old ? old._created : Date.now();
+  const id = isNew ? (crypto.randomUUID ? crypto.randomUUID().replace(/-/g,'') : String(Date.now())) : PEEK.id;
+  const btn = $('#ps'); btn.disabled = true; btn.textContent = '저장 중…'; errEl.textContent = '';
+  try { await DB.doc('consults/' + id).set(doc); PEEK = {mode:'view', id}; drawPeek(); saveHot(); }
+  catch (e) { btn.disabled = false; btn.textContent = '저장'; errEl.textContent = '저장 실패: ' + (e && e.message || e); }
+}
+async function removeRec(id, b){
+  if (!DB) return; b.disabled = true; b.textContent = '삭제 중…';
+  try { await DB.doc('consults/' + id).delete(); closePeek(); }
+  catch (e) { b.disabled = false; b.textContent = '삭제 실패'; }
+}
+$('#newBtn').onclick = () => { PEEK = {mode:'new', draft:blankDraft()}; drawPeek(); saveHot(); };
+$('#scrim').onclick = () => { if (PEEK && PEEK.mode !== 'view') return; closePeek(); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && PEEK && PEEK.mode === 'view') closePeek(); });
+$('#view').addEventListener('click', e => { if (SUPPRESS_CLICK) return; const t = e.target.closest('[data-id]'); if (t) openPeek(t.dataset.id); });
+
+/* ---------- 13. 화면 상태 (새로고침해도 보던 탭 유지) ---------- */
+function saveHot(){ try { localStorage.setItem('hcs_ui', JSON.stringify({cur: CUR, trend: TREND_ID})); } catch(e){} }
+function restore(){ try { const s = JSON.parse(localStorage.getItem('hcs_ui') || 'null'); if (!s) return; if (typeof s.cur === 'number' && VIEWS[s.cur]) CUR = s.cur; if (s.trend) TREND_ID = s.trend; } catch(e){} }
+
+/* ---------- 14. 실행 ---------- */
+function render(){
+  hideTip(); const v = VIEWS[CUR]; document.title = `N49-HCS | ${v.n}`;
+  if (!LOADED) return;
+  if (v.t === 'table') renderTable(v); else if (v.t === 'board') renderBoard(v); else if (v.t === 'calendar') renderCalendar(v);
+  else if (v.t === 'chart') renderChartView(v); else renderDashboard();
+  $('#foot').textContent = `상담 기록 ${RECS.length}건 · 근로자 ${new Set(RECS.map(r => r['ID Code']).filter(Boolean)).size}명.`;
+}
+$('#search').onclick = () => { $('#search').classList.add('open'); $('#q').focus(); };
+$('#q').oninput = e => { QUERY = e.target.value.trim(); render(); };
+
+/* ---------- 15. Firebase 저장소·로그인 ---------- */
+const fbApp = initializeApp(FIREBASE_CONFIG), fbAuth = getAuth(fbApp), fs = getFirestore(fbApp);
+DB = {
+  doc: p => { const r = doc(fs, ...p.split('/')); return { set: d => setDoc(r, d), update: d => updateDoc(r, d), delete: () => deleteDoc(r) }; }
+};
+let RAW = [], UNSUB = null;
+function showLogin(msg){
+  LOADED = false; RECS = []; $('#newBtn').disabled = true; $('#acct').hidden = true; $('#status').textContent = '로그인 필요'; $('#foot').textContent = '';
+  $('#view').innerHTML = `<form class="login" id="loginForm"><div class="lt">🔒 비밀번호를 입력하세요</div><input type="password" id="pw" autocomplete="current-password" placeholder="비밀번호" autofocus><button class="newbtn" type="submit">들어가기</button><div class="err" id="lerr">${esc(msg || '')}</div><div class="hint">한 번 들어가면 이 기기에서는 로그인이 유지됩니다.</div></form>`;
+  $('#loginForm').onsubmit = async e => {
+    e.preventDefault(); const pw = $('#pw').value; if (!pw) return;
+    $('#lerr').textContent = '확인 중…';
+    try { await signInWithEmailAndPassword(fbAuth, LOGIN_EMAIL, pw); }
+    catch (err) { $('#lerr').textContent = /invalid|wrong|credential/i.test(err.code || '') ? '비밀번호가 맞지 않습니다' : /too-many/.test(err.code || '') ? '여러 번 틀려서 잠시 막혔습니다. 몇 분 뒤 다시 하세요' : '로그인 실패: ' + (err.code || err.message); }
+  };
+}
+function subscribe(){
+  $('#status').textContent = '불러오는 중…'; $('#acct').hidden = false; $('#newBtn').disabled = false;
+  $('#view').innerHTML = '<div class="msg">상담 기록을 불러오는 중입니다…</div>';
+  UNSUB = onSnapshot(collection(fs, 'consults'), snap => {
+    RAW = snap.docs.map(d => ({ id: d.id, data: d.data() }));
+    RECS = RAW.map(d => fromDoc(d.id, d.data));
+    computeAll(); LOADED = true;
+    $('#status').textContent = `${RECS.length}건 · 실시간 동기화${snap.metadata.fromCache ? ' (오프라인)' : ''}`;
+    render();
+    if (PEEK && PEEK.mode === 'view') drawPeek();
+  }, err => { $('#status').textContent = '불러오기 오류'; $('#view').innerHTML = `<div class="msg err">기록을 불러오지 못했습니다: ${esc(err && (err.code || err.message) || err)}</div>`; });
+}
+/* 백업 내려받기 / 가져오기 */
+$('#bkDown').onclick = () => {
+  const blob = new Blob([JSON.stringify(RAW)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `N49-HCS_백업_${todayKey()}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+};
+$('#bkUp').onclick = () => $('#bkFile').click();
+$('#bkFile').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  let list; try { list = JSON.parse(await f.text()); if (!Array.isArray(list)) throw 0; } catch { $('#status').textContent = '백업 파일 형식이 아닙니다'; return; }
+  list = list.filter(x => x && x.id && x.data);
+  if (!confirm(`백업 ${list.length}건을 저장소에 넣습니다. 같은 ID의 기록은 백업 내용으로 덮어씁니다. 계속할까요?`)) return;
+  try {
+    for (let i = 0; i < list.length; i += 400){
+      const b = writeBatch(fs); list.slice(i, i + 400).forEach(x => b.set(doc(fs, 'consults', String(x.id)), x.data)); await b.commit();
+      $('#status').textContent = `가져오는 중… ${Math.min(i + 400, list.length)}/${list.length}`;
+    }
+    $('#status').textContent = `백업 ${list.length}건 가져옴`;
+  } catch (err) { $('#status').textContent = '가져오기 실패: ' + (err.code || err.message); }
+};
+$('#logout').onclick = () => signOut(fbAuth);
+
+restore();
+{ const hi = VIEWS.findIndex(v => v.h === location.hash.slice(1)); if (hi >= 0) CUR = hi; }
+renderTabs(); render();
+onAuthStateChanged(fbAuth, user => {
+  if (UNSUB) { UNSUB(); UNSUB = null; }
+  closePeek();
+  if (user) subscribe(); else showLogin();
+});
+}
+</script>
+</body>
+</html>
