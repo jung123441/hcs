@@ -9,7 +9,7 @@
 <style>
 :root{color-scheme:light;
   --text:#37352f; --text2:rgba(55,53,47,.65); --text3:rgba(55,53,47,.45);
-  --line:#e9e9e7; --hover:rgba(55,53,47,.06); --bg2:#f7f7f5; --blue:#2383e2;
+  --line:#e9e9e7; --hover:rgba(55,53,47,.06); --bg2:#f7f7f5; --blue:#1f3864; --navy2:#2c4a7f; --navybg:rgba(31,56,100,.08);
 }
 *{box-sizing:border-box}
 html,body{margin:0;background:#fff;color:var(--text);
@@ -29,7 +29,7 @@ input,select,textarea{font-family:inherit}
 .drow:first-child .wb svg{max-width:340px;margin:0 auto}
 .tab{display:flex;align-items:center;gap:6px;height:30px;padding:0 9px;border-radius:16px;white-space:nowrap;color:var(--text2);font-size:14px}
 .tab:hover{background:var(--hover)}
-.tab.on{background:rgba(55,53,47,.08);color:var(--text);font-weight:500}
+.tab.on{background:var(--navybg);color:#1f3864;font-weight:600}.tab.on .tcnt{color:#1f3864;opacity:.6}
 .tab svg{width:16px;height:16px;flex:none}
 .tab .tcnt{font-size:11px;color:var(--text3);font-weight:400}
 .subtabs{display:flex;flex-wrap:wrap;gap:6px;margin:-2px 0 12px}.subtabs[hidden]{display:none}
@@ -43,7 +43,7 @@ input,select,textarea{font-family:inherit}
 .search.open input{width:180px}
 .search svg{width:16px;height:16px;cursor:pointer}
 .newbtn{background:var(--blue);color:#fff;border-radius:6px;height:28px;padding:0 12px;font-weight:500;white-space:nowrap}
-.newbtn:hover{background:#0077d4}
+.newbtn:hover{background:var(--navy2)}
 .pill{display:inline-flex;align-items:center;height:20px;padding:0 6px;border-radius:3px;font-size:13px;line-height:20px;white-space:nowrap;margin:0 4px 0 0;color:#32302c}
 .c-default,.c-gray{background:#e3e2e0}.c-brown{background:#eee0da}.c-orange{background:#fadec9}.c-yellow{background:#fdecc8}
 .c-green{background:#dbeddb}.c-blue{background:#d3e5ef}.c-purple{background:#e8deee}.c-pink{background:#f5e0e9}.c-red{background:#ffe2dd}
@@ -89,10 +89,10 @@ table.nt{border-collapse:collapse;table-layout:fixed;font-size:14px}
 .cal .day{min-height:140px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:4px 6px 6px}
 .cal .day.out{background:var(--bg2)}
 .cal .dn{text-align:right;color:var(--text2);height:24px;line-height:24px}
-.cal .dn.today span{background:#eb5757;color:#fff;border-radius:50%;display:inline-block;width:24px;text-align:center}
+.cal .dn.today span{background:#1f3864;color:#fff;border-radius:50%;display:inline-block;width:24px;text-align:center}
 .cal .card{padding:6px 8px;margin-bottom:6px;cursor:grab;touch-action:none}
 .cal .card.dragging{opacity:.4}
-.cal .day.drop{background:rgba(35,131,226,.08);outline:2px solid rgba(35,131,226,.5);outline-offset:-2px}
+.cal .day.drop{background:rgba(31,56,100,.08);outline:2px solid rgba(31,56,100,.5);outline-offset:-2px}
 .dash{display:grid;gap:22px;margin-top:14px}
 .drow{display:grid;gap:22px}
 .wd{min-width:0}
@@ -114,7 +114,7 @@ table.nt{border-collapse:collapse;table-layout:fixed;font-size:14px}
 .ph{position:sticky;top:0;background:#fff;height:48px;display:flex;align-items:center;padding:0 12px;gap:6px;color:var(--text3);z-index:2;border-bottom:1px solid transparent}
 .ph .sp{flex:1}
 .ph button{padding:4px 8px;border-radius:6px;color:var(--text2)}.ph button:hover{background:var(--hover)}
-.ph .pri{background:var(--blue);color:#fff}.ph .pri:hover{background:#0077d4}
+.ph .pri{background:var(--blue);color:#fff}.ph .pri:hover{background:var(--navy2)}
 .ph .danger{color:#d44c47}
 .pb{padding:16px 48px 60px}
 #peek h1{font-size:32px;line-height:1.2;margin:10px 0 18px}
@@ -125,7 +125,7 @@ table.nt{border-collapse:collapse;table-layout:fixed;font-size:14px}
 .pr .v .pill{margin-bottom:3px}
 .pr input[type=text],.pr input[type=number],.pr input[type=date],.pr textarea{width:100%;font:inherit;font-size:16px;color:var(--text);border:1px solid var(--line);border-radius:6px;padding:4px 8px;background:#fff}
 .pr textarea{min-height:84px;resize:vertical}
-.pr input:focus,.pr textarea:focus{outline:2px solid rgba(35,131,226,.35);border-color:var(--blue)}
+.pr input:focus,.pr textarea:focus{outline:2px solid rgba(31,56,100,.35);border-color:var(--blue)}
 .chips{display:flex;flex-wrap:wrap;gap:4px}
 .chips label{cursor:pointer}
 .chips input{display:none}
@@ -285,7 +285,7 @@ function cell(r, name){
   const t = ptype(name), v = r[name];
   if (t === 'select') return v ? pill(name, v) : '';
   if (t === 'multi_select') return (v||[]).map(x => pill(name, x)).join('');
-  if (t === 'checkbox' || typeof v === 'boolean') return v ? '<span style="color:#2383e2">☑</span>' : '<span class="empty">☐</span>';
+  if (t === 'checkbox' || typeof v === 'boolean') return v ? '<span style="color:#1f3864">☑</span>' : '<span class="empty">☐</span>';
   if (t === 'date' || name === '차기 상담예정일(달력용) 1' || name === '상담일자(날짜)') return v ? fmtDate(v) : '';
   if (t === 'relation') return v ? '<span class="empty">↗ 원본 일지 연결됨</span>' : '';
   if (v == null) return '';
