@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>N49-HCS</title>
 <meta name="robots" content="noindex, nofollow">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
 <style>
 :root{color-scheme:light;
   --text:#37352f; --text2:rgba(55,53,47,.65); --text3:rgba(55,53,47,.45);
@@ -12,7 +13,7 @@
 }
 *{box-sizing:border-box}
 html,body{margin:0;background:#fff;color:var(--text);
-  font-family:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI Variable Display","Segoe UI","Malgun Gothic","Apple SD Gothic Neo",Helvetica,Arial,sans-serif;
+  font-family:"Pretendard",ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI Variable Display","Segoe UI","Malgun Gothic","Apple SD Gothic Neo",Helvetica,Arial,sans-serif;
   font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .topbar{position:sticky;top:0;z-index:20;height:45px;display:flex;align-items:center;justify-content:space-between;padding:0 12px 0 14px;background:#fff}
@@ -20,7 +21,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .topright{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--text3)}
 .page{padding:0 96px 80px;max-width:100%}
 .title{display:flex;align-items:center;gap:10px;font-size:40px;font-weight:700;line-height:1.2;margin:56px 0 18px}
-.title .ic{font-size:38px}
+.title .ic{display:inline-grid;place-items:center;width:52px;height:52px;border-radius:12px;background:#1f3864;color:#fff;font-size:19px;font-weight:800;letter-spacing:-.5px;flex:none}
+.crumb .mb{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:5px;background:#1f3864;color:#fff;font-size:8px;font-weight:800;letter-spacing:-.3px}
+input,select,textarea{font-family:inherit}
 .viewbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:6px;margin-bottom:8px;gap:12px}
 .tabs{display:flex;align-items:center;gap:2px;min-width:0;flex-wrap:wrap;overflow:visible}
 .drow:first-child .wb svg{max-width:340px;margin:0 auto}
@@ -97,6 +100,10 @@ table.nt{border-collapse:collapse;table-layout:fixed;font-size:14px}
 .legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px}
 .ctl{display:flex;align-items:center;gap:8px;margin:6px 0 10px;font-size:13px;color:var(--text2)}
 .ctl select{font:inherit;border:1px solid var(--line);border-radius:6px;padding:3px 6px;color:var(--text);background:#fff;max-width:260px}
+.scsum{display:flex;flex-wrap:wrap;align-items:center;gap:8px 28px;margin:4px 0 8px}
+.scl{font-size:12px;color:var(--text2)}
+.scv{font-size:34px;font-weight:700;color:#1f3864;line-height:1.1}.scv small{font-size:14px;margin-left:2px;color:var(--text2);font-weight:500}
+.scd{font-size:15px;font-weight:600;color:var(--text2)}.scd span{display:block;font-size:12px;font-weight:400}.scd.up{color:#2e7d4f}.scd.dn{color:#c4453c}
 #tip{position:fixed;z-index:60;pointer-events:none;background:#fff;border-radius:8px;box-shadow:0 0 0 1px rgba(15,15,15,.06),0 4px 12px rgba(15,15,15,.15);padding:7px 10px;font-size:12px;display:none;white-space:nowrap}
 #peek{position:fixed;top:0;right:0;bottom:0;width:min(640px,100vw);background:#fff;z-index:50;box-shadow:rgba(15,15,15,.04) 0 0 0 1px,rgba(15,15,15,.06) 0 9px 24px;transform:translateX(105%);transition:transform .18s;overflow-y:auto}
 #peek.on{transform:none}
@@ -140,11 +147,11 @@ table.nt{border-collapse:collapse;table-layout:fixed;font-size:14px}
 </head>
 <body>
 <div class="topbar">
-  <div class="crumb"><span>📊</span><span>N49-HCS</span></div>
+  <div class="crumb"><span class="mb">N49</span><span>N49-HCS</span></div>
   <div class="topright"><span id="status">불러오는 중…</span><span class="acct" id="acct" hidden><button id="bkDown" title="전체 기록을 JSON 파일로 저장">백업 내려받기</button><button id="bkUp" title="백업 JSON 파일을 저장소에 넣기">백업 가져오기</button><button id="logout">로그아웃</button></span><input type="file" id="bkFile" accept=".json,application/json" hidden></div>
 </div>
 <div class="page">
-  <div class="title"><span class="ic">📊</span><span>N49-HCS</span></div>
+  <div class="title"><span class="ic">N49</span><span>N49-HCS</span></div>
   <div class="viewbar">
     <div class="tabs" id="tabs"></div>
     <div class="tools">
@@ -315,6 +322,7 @@ const VIEWS = [
   {h:'trend-pbs', n:'추이·식후 혈당', t:'chart', chart:{type:'line', y:'식후', theme:'yellow', unit:'mg/dL'}},
   {h:'trend-ldl', n:'추이·LDL', t:'chart', chart:{type:'line', y:'LDL', theme:'purple', unit:'mg/dL'}},
   {h:'trend-tg', n:'추이·중성지방(TG)', t:'chart', chart:{type:'line', y:'TG', theme:'green', unit:'mg/dL'}},
+  {h:'trend-score', n:'추이·종합 건강 점수', t:'chart', chart:{type:'score'}},
   {h:'risk-cycle', n:'위험군 등급별 현황', t:'chart', chart:{type:'donut', group:'상담주기', theme:'colorful', unit:'건'}},
   {h:'tk', n:'특검 유소견자 관리', t:'table', filter: r => (r['특검 유소견']||[]).length > 0,
     sort:(a,b) => { const o = OPTORDER['특검 유소견']; const ix = r => Math.min(...r['특검 유소견'].map(x => o.indexOf(x) < 0 ? 99 : o.indexOf(x))); return (ix(b) - ix(a)) || byDateDesc(a,b); },
@@ -564,11 +572,60 @@ function bindTips(root){
 }
 const legendHTML = (keys, colors) => `<div class="legend">${keys.map((k,i) => `<span><i style="background:${colors[i]}"></i>${esc(k)}</span>`).join('')}</div>`;
 let TREND_ID = '';
+/* 종합 건강 점수 추이: 종합 + 혈압·혈당·혈관 점수(100점) 한 축에 */
+const SCORE_SERIES = [
+  ['종합 점수(100)', '종합', '#1f3864', 3],
+  ['혈압 점수(100)', '혈압', '#e8695f', 1.6],
+  ['혈당 점수(100)', '혈당', '#e9a23b', 1.6],
+  ['혈관 점수(100)', '혈관', '#4fa874', 1.6]
+];
+function renderScoreChart(v, rows, el){
+  const ids = [...new Set(RECS.filter(r => r['종합 점수(100)'] != null).map(r => r['ID Code']).filter(Boolean))].sort((a,b) => a.localeCompare(b,'ko'));
+  if (TREND_ID && !ids.includes(TREND_ID)) TREND_ID = '';
+  const src = (TREND_ID ? rows.filter(r => r['ID Code'] === TREND_ID) : rows).filter(r => /^\d{4}-\d{2}-\d{2}/.test(str(r['상담일자'])));
+  // 개인은 상담일별, 전체는 월별 평균
+  const keyOf = r => TREND_ID ? r['상담일자'] : r['상담일자'].slice(0,7);
+  const buckets = new Map();
+  for (const r of src){ const k = keyOf(r); if (!buckets.has(k)) buckets.set(k, []); buckets.get(k).push(r); }
+  const keys = [...buckets.keys()].sort();
+  const series = SCORE_SERIES.map(([f, label, color, w]) => ({ label, color, w, pts: keys.map(k => { const vals = buckets.get(k).map(r => r[f]).filter(x => x != null); return vals.length ? [k, vals.reduce((a,b)=>a+b,0)/vals.length, vals.length] : null; }) }));
+  const main = series[0].pts.filter(Boolean);
+  let summary = '';
+  if (main.length){
+    const last = main[main.length-1], prev = main.length > 1 ? main[main.length-2] : null, d = prev ? Math.round(last[1]) - Math.round(prev[1]) : null;
+    summary = `<div class="scsum"><div><div class="scl">${TREND_ID ? '최근 종합 점수' : '최근 달 평균 종합 점수'}</div><div class="scv">${Math.round(last[1])}<small>점</small></div></div>${d != null ? `<div class="scd ${d > 0 ? 'up' : d < 0 ? 'dn' : ''}">${d > 0 ? '▲ ' + d : d < 0 ? '▼ ' + (-d) : '변화 없음'}<span>직전 대비</span></div>` : ''}<div class="scl" style="align-self:end">${esc(last[0])} 기준${TREND_ID ? '' : ` · ${last[2]}건 평균`}</div></div>`;
+  }
+  el.innerHTML = `<div class="ctl"><label for="trendSel">대상</label><select id="trendSel"><option value="">전체 (월별 평균)</option>${ids.map(i => `<option${i===TREND_ID?' selected':''}>${esc(i)}</option>`).join('')}</select><span>100점 만점 · 점선 아래(50점 미만)는 주의</span></div>${summary}${multiLineSVG(keys, series)}${legendHTML(series.map(s => s.label), series.map(s => s.color))}<div class="cap">혈압·혈당·혈관 점수 중 측정된 항목의 평균이 종합 점수. 측정값이 없는 항목은 빠짐.</div>`;
+  $('#trendSel').onchange = e => { TREND_ID = e.target.value; renderChartView(v); };
+}
+function multiLineSVG(keys, series){
+  if (!keys.length || !series[0].pts.some(Boolean)) return '<div class="count">표시할 점수가 없습니다. 혈압·혈당·유비오맥파 중 하나 이상 입력된 기록이 필요합니다.</div>';
+  const W = 900, H = 320, padL = 40, padR = 16, padT = 16, padB = 46, pw = W - padL - padR, ph = H - padT - padB, n = keys.length;
+  const X = i => padL + (n === 1 ? pw/2 : pw * i/(n-1)), Y = v => padT + ph - v/100*ph;
+  let s = '';
+  [0,25,50,75,100].forEach(t => { const y = Y(t); s += `<line x1="${padL}" x2="${W-padR}" y1="${y}" y2="${y}" stroke="${t===0?'#d5d4d0':'#efefed'}"${t===50?' stroke-dasharray="4 4" stroke="#c9c8c4"':''}/><text x="${padL-8}" y="${y+3}" font-size="10" text-anchor="end" fill="rgba(55,53,47,.5)">${t}</text>`; });
+  const every = Math.max(1, Math.ceil(n / 14));
+  keys.forEach((k,i) => { if (i % every === 0 || i === n-1) s += `<text transform="translate(${X(i)},${padT+ph+14}) rotate(-35)" font-size="9.5" text-anchor="end" fill="rgba(55,53,47,.55)">${esc(k.length > 7 ? k.slice(2) : k)}</text>`; });
+  // 보조 점수 먼저, 종합 점수를 맨 위에
+  for (const sr of series.slice(1).concat(series[0])){
+    let d = '', started = false;
+    sr.pts.forEach((p,i) => { if (!p) { started = false; return; } d += `${started ? 'L' : 'M'}${X(i)} ${Y(p[1])} `; started = true; });
+    s += `<path d="${d}" fill="none" stroke="${sr.color}" stroke-width="${sr.w}" stroke-linejoin="round" stroke-linecap="round"${sr.w < 2 ? ' opacity=".75"' : ''}/>`;
+    sr.pts.forEach((p,i) => { if (p) s += `<circle cx="${X(i)}" cy="${Y(p[1])}" r="${sr.w < 2 ? 2.5 : (n > 60 ? 2.5 : 4)}" fill="${sr.color}" stroke="#fff" stroke-width="1.5"/>`; });
+  }
+  // 날짜별 마우스 올림 영역
+  const hw = n === 1 ? pw : pw/(n-1);
+  keys.forEach((k,i) => { const tip = series.map(sr => sr.pts[i] ? `${sr.label} ${Math.round(sr.pts[i][1])}` : `${sr.label} -`).join(' · '); s += `<rect x="${X(i)-hw/2}" y="${padT}" width="${hw}" height="${ph}" fill="transparent" data-tip="${esc(k)}|${esc(tip)}|"/>`; });
+  if (n <= 20){ series[0].pts.forEach((p,i) => { if (p) s += `<text x="${X(i)}" y="${Y(p[1])-10}" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1f3864">${Math.round(p[1])}</text>`; }); }
+  return svgEl(W, H, s);
+}
 function renderChartView(v){
   const c = v.chart, rows = rowsOf(v), el = $('#view');
   if (c.type === 'donut'){
     let g = groupCount(rows, c.group, {sortAsc: c.sortAsc}); if (c.mainSort === 'y-desc') g = g.slice().sort((a,b) => b[1]-a[1]);
     el.innerHTML = `<div style="max-width:520px;margin:20px auto">${donutSVG(g, c.theme, c.unit)}${legendHTML(g.map(x=>x[0]), themeColors(c.theme, g.length))}</div>`;
+  } else if (c.type === 'score'){
+    renderScoreChart(v, rows, el);
   } else {
     const ids = [...new Set(RECS.map(r => r['ID Code']).filter(Boolean))].sort((a,b) => a.localeCompare(b,'ko'));
     const src = TREND_ID ? rows.filter(r => r['ID Code'] === TREND_ID) : rows, m = new Map();
