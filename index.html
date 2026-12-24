@@ -692,7 +692,16 @@ function renderDashboard(){
 
 /* ---------- 12. 상세·편집 ---------- */
 let PEEK = null;   // {mode:'view'|'edit'|'new', id, draft}
-const EDITABLE = ['성명','생년월일','상담일자', ...FULL_COLS.map(c => c[0]).filter(n => !['ID Code','상담일자','생년월일','원본 건강상담일지'].includes(n) && ptype(n) !== 'formula'), '혈당 채점 제외','특검 최신 관리대상','차기 상담예정일(기존 텍스트)'];
+// 상세 창 순서: 복약 확인은 취약근로자 분류 바로 밑, 측정값(수축기~유비오맥파)은 비고 밑
+const MEASURE_FIELDS = ['수축기','이완기','맥박','공복','식후','T-chol.','HDL','LDL','TG','복부지방률(인바디)','하티브','유비오맥파'];
+function peekOrder(list){
+  const out = list.filter(n => n !== '복약 확인' && !MEASURE_FIELDS.includes(n));
+  if (list.includes('복약 확인')) { const i = out.indexOf('취약근로자 분류'); out.splice(i < 0 ? out.length : i + 1, 0, '복약 확인'); }
+  const m = MEASURE_FIELDS.filter(n => list.includes(n)), j = out.indexOf('비고');
+  out.splice(j < 0 ? out.length : j + 1, 0, ...m);
+  return out;
+}
+const EDITABLE = peekOrder(['성명','생년월일','상담일자', ...FULL_COLS.map(c => c[0]).filter(n => !['ID Code','상담일자','생년월일','원본 건강상담일지'].includes(n) && ptype(n) !== 'formula'), '혈당 채점 제외','특검 최신 관리대상','차기 상담예정일(기존 텍스트)']);
 const propRow = (n, v) => `<div class="pr"><div class="k"><span class="ti">${TICON[ptype(n)]||'Σ'}</span>${esc(n)}</div><div class="v">${v}</div></div>`;
 function openPeek(id){ PEEK = {mode:'view', id}; drawPeek(); }
 function closePeek(){ PEEK = null; $('#peek').classList.remove('on'); $('#scrim').classList.remove('on'); saveHot(); }
@@ -701,7 +710,7 @@ function drawPeek(){
   p.classList.add('on'); $('#scrim').classList.add('on');
   if (PEEK.mode === 'view'){
     const r = RECS.find(x => x._id === PEEK.id); if (!r) { p.innerHTML = `<div class="ph"><button id="pc">» 닫기</button></div><div class="pb msg">이 기록은 삭제되었습니다.</div>`; $('#pc').onclick = closePeek; return; }
-    const shown = FULL_COLS.map(c => c[0]).filter(n => n !== 'ID Code');
+    const shown = peekOrder(FULL_COLS.map(c => c[0]).filter(n => n !== 'ID Code'));
     p.innerHTML = `<div class="ph"><button id="pc" title="닫기">»</button><span>N49-HCS</span><span class="sp"></span><button id="pe">편집</button><button id="pd" class="danger">삭제</button></div><div class="pb">
       <div style="font-size:40px">${esc(r._icon || '🗎')}</div><h1>${esc(r['ID Code'] || '제목 없음')}</h1>
       ${peekScoreHTML(r)}
