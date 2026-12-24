@@ -146,6 +146,30 @@ table.nt{border-collapse:collapse;table-layout:fixed;font-size:14px}
 .login .newbtn{height:36px}
 .acct{display:flex;gap:4px}.acct[hidden]{display:none}
 .acct button{padding:3px 8px;border-radius:6px;color:var(--text2);font-size:13px}.acct button:hover{background:var(--hover)}
+.psec{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.ps-h{display:flex;align-items:center;gap:6px;color:var(--text2);font-weight:600;margin-bottom:8px}.ps-h .sp{flex:1}
+.ps-add{font-weight:400;color:var(--blue);padding:3px 8px;border-radius:6px;font-size:13px}.ps-add:hover{background:var(--hover)}
+.ps-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.ps-t{position:relative;aspect-ratio:1;border-radius:6px;overflow:hidden;background:#f1f1ef;cursor:zoom-in;border:1px solid var(--line)}
+.ps-t img{width:100%;height:100%;object-fit:cover;display:block}
+.ps-x{position:absolute;top:4px;right:4px;min-width:22px;height:22px;padding:0 5px;border-radius:11px;background:rgba(0,0,0,.55);color:#fff;font-size:11px;opacity:0;transition:opacity .15s}
+.ps-t:hover .ps-x,.ps-x.arm{opacity:1}.ps-x.arm{background:#d44c47}
+.ps-c{position:absolute;left:0;right:0;bottom:0;padding:3px 6px;background:linear-gradient(transparent,rgba(0,0,0,.6));color:#fff;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ps-drop{aspect-ratio:1;border:1.5px dashed rgba(55,53,47,.3);border-radius:6px;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--text3);font-size:12px;cursor:pointer;line-height:1.5}
+.ps-drop:hover,.ps-drop.on{border-color:var(--blue);color:var(--blue);background:rgba(31,56,100,.04)}
+.ps-hint{color:var(--text3);font-size:12px;margin-top:6px}.ps-hint.err{color:#d44c47}
+#lb{position:fixed;inset:0;z-index:80;background:rgba(15,15,15,.6);display:flex;align-items:center;justify-content:center;padding:24px}
+.lb-p{background:#1f1f1f;color:#eee;border-radius:10px;width:min(920px,100%);max-height:100%;display:flex;flex-direction:column;overflow:hidden}
+.lb-h,.lb-f{display:flex;align-items:center;gap:8px;padding:10px 14px;font-size:13px}.lb-h .sp,.lb-f .sp{flex:1}
+.lb-n{color:#aaa}
+.lb-p button{color:#ddd;padding:4px 9px;border-radius:6px;font-size:13px}.lb-p button:hover{background:rgba(255,255,255,.1)}
+.lb-p .danger{color:#ff8a85}
+.lb-m{position:relative;display:flex;align-items:center;justify-content:center;background:#111;min-height:200px}
+.lb-m img{max-width:100%;max-height:calc(100dvh - 160px);object-fit:contain;display:block}
+.lb-a{position:absolute;top:50%;transform:translateY(-50%);left:8px;width:36px;height:36px;border-radius:18px !important;background:rgba(0,0,0,.45) !important;font-size:22px !important;line-height:1}.lb-a.r{left:auto;right:8px}
+.lb-f input{flex:1;font:inherit;font-size:16px;background:#2b2b2b;color:#eee;border:1px solid #444;border-radius:6px;padding:4px 8px}
+.lb-cap .empty{color:#888}
+@media (max-width:900px){.ps-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.ps-x{opacity:1}#lb{padding:8px}}
 @media (max-width:900px){.page{padding:0 16px 60px}.board{margin:0 -16px;padding-left:16px;padding-right:16px}.nt td.fz,.nt th.fz{padding:0 6px}.drow{grid-template-columns:minmax(0,1fr) !important}.pb{padding:12px 18px 60px}.pr{flex-direction:column}.pr .k{flex:none}.title{font-size:32px;margin-top:28px}}
 </style>
 </head>
@@ -173,7 +197,7 @@ table.nt{border-collapse:collapse;table-layout:fixed;font-size:14px}
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, collection, doc, setDoc, updateDoc, deleteDoc, onSnapshot, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, collection, doc, setDoc, updateDoc, deleteDoc, onSnapshot, writeBatch, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 /* Firebase 프로젝트 설정 (공개돼도 되는 값. 실제 보호는 로그인 + Firestore 규칙) */
 const FIREBASE_CONFIG = { apiKey: "AIzaSyDDCrvvSF1uAZkOpe5Uf0U3t-8O-JIBVcc", authDomain: "n49-hcs.firebaseapp.com", projectId: "n49-hcs", storageBucket: "n49-hcs.firebasestorage.app", messagingSenderId: "153113029032", appId: "1:153113029032:web:868b9f1f47edad1ba0159d" };
 const LOGIN_EMAIL = 'admin@n49-hcs.app';
@@ -715,9 +739,10 @@ function drawPeek(){
       <div style="font-size:40px">${esc(r._icon || '🗎')}</div><h1>${esc(r['ID Code'] || '제목 없음')}</h1>
       ${peekScoreHTML(r)}
       ${shown.map(n => propRow(n, cell(r, n) || '<span class="empty">비어 있음</span>')).join('')}
+      <div class="psec" id="psec" data-rid="${esc(r._id)}"></div>
       <button class="hidebtn" id="hb">⌄ 숨겨진 속성 ${HIDDEN_FULL.length}개</button><div id="hp" hidden>${HIDDEN_FULL.map(n => propRow(n, cell(r, n) || '<span class="empty">비어 있음</span>')).join('')}</div>
       <div class="body-sep"></div>${r._body.length ? r._body.map(t => `<p>${esc(t)}</p>`).join('') : '<p class="empty">본문 없음</p>'}</div>`;
-    bindTips(p);
+    bindTips(p); renderPhotos(r._id);
     $('#pc').onclick = closePeek; $('#hb').onclick = () => { $('#hp').hidden = !$('#hp').hidden; };
     $('#pe').onclick = () => { PEEK = {mode:'edit', id:r._id, draft:draftOf(r)}; drawPeek(); saveHot(); };
     $('#pd').onclick = e => { const b = e.currentTarget; if (b.dataset.sure) return removeRec(r._id, b); b.dataset.sure = 1; b.textContent = '한 번 더 누르면 삭제'; setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; b.textContent = '삭제'; } }, 4000); };
@@ -795,12 +820,124 @@ async function saveForm(){
 }
 async function removeRec(id, b){
   if (!DB) return; b.disabled = true; b.textContent = '삭제 중…';
-  try { await DB.doc('consults/' + id).delete(); closePeek(); }
+  try { await deletePhotosOf(id).catch(() => {}); await DB.doc('consults/' + id).delete(); closePeek(); }
   catch (e) { b.disabled = false; b.textContent = '삭제 실패'; }
 }
 $('#newBtn').onclick = () => { PEEK = {mode:'new', draft:blankDraft()}; drawPeek(); saveHot(); };
 $('#scrim').onclick = () => { if (PEEK && PEEK.mode !== 'view') return; closePeek(); };
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && PEEK && PEEK.mode === 'view') closePeek(); });
+document.addEventListener('keydown', e => {
+  if (LB) { if (e.key === 'Escape') closeLB(); else if (e.key === 'ArrowLeft') lbGo(-1); else if (e.key === 'ArrowRight') lbGo(1); return; }
+  if (e.key === 'Escape' && PEEK && PEEK.mode === 'view') closePeek();
+});
+
+/* ---------- 12-1. 대상자 사진 (consults/{id}/photos, 브라우저에서 줄여 저장) ---------- */
+const PHOTOS = {};          // rid -> [{id, data, w, h, date, cap, created}]
+let LB = null;              // {rid, i}
+const pMD = d => d ? d.slice(5).replace('-', '.') : '';
+async function loadPhotos(rid){
+  const snap = await getDocs(collection(fs, 'consults', rid, 'photos'));
+  PHOTOS[rid] = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.date || '').localeCompare(b.date || '') || (a.created || 0) - (b.created || 0));
+  return PHOTOS[rid];
+}
+function renderPhotos(rid, msg){
+  const box = $('#psec'); if (!box || box.dataset.rid !== rid) return;
+  const list = PHOTOS[rid];
+  if (!list && !msg) { box.innerHTML = '<div class="ps-h"><span>🖼 사진</span></div><div class="ps-hint">사진을 불러오는 중…</div>'; loadPhotos(rid).then(() => renderPhotos(rid)).catch(e => renderPhotos(rid, '사진을 불러오지 못했습니다: ' + (e.code || e.message))); return; }
+  const arr = list || [];
+  box.innerHTML = `<div class="ps-h"><span>🖼 사진 ${arr.length}장</span><span class="sp"></span><button class="ps-add" id="psAdd">＋ 사진 추가</button><input type="file" id="psFile" accept="image/*" multiple hidden></div>
+    <div class="ps-grid">${arr.map((ph, i) => `<div class="ps-t" data-i="${i}"><img src="${ph.data}" alt=""><button class="ps-x" data-x="${i}" title="삭제">✕</button><div class="ps-c">${esc(pMD(ph.date))}${ph.cap ? ' ' + esc(ph.cap) : ''}</div></div>`).join('')}
+    <div class="ps-drop" id="psDrop">＋ 끌어다 놓기<br>또는 촬영</div></div>
+    <div class="ps-hint${msg ? ' err' : ''}" id="psMsg">${esc(msg || '올릴 때 자동으로 줄여 저장 (장당 약 200KB) · 사진을 누르면 크게 보기')}</div>`;
+  const inp = $('#psFile'), pick = () => inp.click();
+  $('#psAdd').onclick = pick; $('#psDrop').onclick = pick;
+  inp.onchange = () => { addPhotos(rid, [...inp.files]); inp.value = ''; };
+  const dz = $('#psDrop');
+  dz.ondragover = e => { e.preventDefault(); dz.classList.add('on'); };
+  dz.ondragleave = () => dz.classList.remove('on');
+  dz.ondrop = e => { e.preventDefault(); dz.classList.remove('on'); addPhotos(rid, [...e.dataTransfer.files].filter(f => /^image\//.test(f.type))); };
+  box.querySelectorAll('.ps-t').forEach(t => t.onclick = e => { if (e.target.closest('.ps-x')) return; openLB(rid, +t.dataset.i); });
+  box.querySelectorAll('.ps-x').forEach(b => b.onclick = e => {
+    e.stopPropagation();
+    if (b.dataset.arm !== '1') { b.dataset.arm = '1'; b.textContent = '삭제?'; b.classList.add('arm'); setTimeout(() => { if (b.isConnected) { b.dataset.arm = ''; b.textContent = '✕'; b.classList.remove('arm'); } }, 4000); return; }
+    delPhoto(rid, arr[+b.dataset.x].id);
+  });
+}
+function shrink(file){
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      let side = 1280, q = 0.72, out = '', w = 0, h = 0;
+      for (let k = 0; k < 6; k++) {
+        const s = Math.min(1, side / Math.max(img.naturalWidth, img.naturalHeight));
+        w = Math.round(img.naturalWidth * s); h = Math.round(img.naturalHeight * s);
+        const c = document.createElement('canvas'); c.width = w; c.height = h;
+        const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.drawImage(img, 0, 0, w, h);
+        out = c.toDataURL('image/jpeg', q);
+        if (out.length < 900000) break;
+        side = Math.round(side * 0.8); q = Math.max(0.5, q - 0.06);
+      }
+      res({ data: out, w, h });
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('이미지를 읽지 못했습니다')); };
+    img.src = url;
+  });
+}
+const fileDate = f => { const d = new Date(f.lastModified || Date.now()); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+async function addPhotos(rid, files){
+  if (!files.length) return;
+  const m = () => $('#psMsg'); let done = 0;
+  try {
+    for (const f of files) {
+      if (m()) m().textContent = `올리는 중… ${done + 1} / ${files.length}`;
+      const s = await shrink(f), ref = doc(collection(fs, 'consults', rid, 'photos'));
+      const rec = { data: s.data, w: s.w, h: s.h, date: fileDate(f), cap: '', created: Date.now() };
+      await setDoc(ref, rec); (PHOTOS[rid] = PHOTOS[rid] || []).push({ id: ref.id, ...rec }); done++;
+    }
+    await loadPhotos(rid); renderPhotos(rid);
+  } catch (e) {
+    await loadPhotos(rid).catch(() => {});
+    renderPhotos(rid, /permission/i.test(e.code || e.message || '') ? '사진 저장 권한이 없습니다 (Firebase 보안 규칙에서 photos 하위 컬렉션 허용 필요)' : '사진 저장 실패: ' + (e.code || e.message));
+  }
+}
+async function delPhoto(rid, pid){
+  try { await deleteDoc(doc(fs, 'consults', rid, 'photos', pid)); PHOTOS[rid] = (PHOTOS[rid] || []).filter(p => p.id !== pid); renderPhotos(rid); return true; }
+  catch (e) { renderPhotos(rid, '사진 삭제 실패: ' + (e.code || e.message)); return false; }
+}
+async function deletePhotosOf(rid){
+  const list = await loadPhotos(rid);
+  await Promise.all(list.map(p => deleteDoc(doc(fs, 'consults', rid, 'photos', p.id))));
+  delete PHOTOS[rid];
+}
+function openLB(rid, i){ LB = { rid, i }; drawLB(); }
+function closeLB(){ LB = null; const o = $('#lb'); if (o) o.remove(); }
+function lbGo(d){ const a = PHOTOS[LB.rid] || []; if (!a.length) return closeLB(); LB.i = (LB.i + d + a.length) % a.length; drawLB(); }
+function drawLB(){
+  const a = PHOTOS[LB.rid] || []; if (!a[LB.i]) return closeLB();
+  const ph = a[LB.i], r = RECS.find(x => x._id === LB.rid) || {};
+  let o = $('#lb'); if (!o) { o = document.createElement('div'); o.id = 'lb'; document.body.appendChild(o); }
+  o.innerHTML = `<div class="lb-p"><div class="lb-h"><span>${esc(r['성명'] || r['ID Code'] || '')} · ${esc((ph.date || '').replaceAll('-', '.'))}</span><span class="sp"></span><span class="lb-n">${LB.i + 1} / ${a.length}</span><button id="lbX" title="닫기">✕</button></div>
+    <div class="lb-m">${a.length > 1 ? '<button class="lb-a" id="lbL">‹</button>' : ''}<img src="${ph.data}" alt="">${a.length > 1 ? '<button class="lb-a r" id="lbR">›</button>' : ''}</div>
+    <div class="lb-f" id="lbF"><span class="lb-cap">설명: ${ph.cap ? esc(ph.cap) : '<span class="empty">없음</span>'}</span><span class="sp"></span><button id="lbE">설명 고치기</button><button id="lbD" class="danger">삭제</button></div></div>`;
+  o.onclick = e => { if (e.target === o) closeLB(); };
+  $('#lbX').onclick = closeLB;
+  if ($('#lbL')) { $('#lbL').onclick = () => lbGo(-1); $('#lbR').onclick = () => lbGo(1); }
+  $('#lbE').onclick = () => {
+    $('#lbF').innerHTML = `<input id="lbI" maxlength="40" placeholder="예: 혈압 측정, 상담 장면" value="${esc(ph.cap || '')}"><button id="lbS">저장</button><button id="lbC">취소</button>`;
+    const inp = $('#lbI'); inp.focus();
+    const save = async () => { const v = inp.value.trim(); $('#lbS').disabled = true;
+      try { await updateDoc(doc(fs, 'consults', LB.rid, 'photos', ph.id), { cap: v }); ph.cap = v; renderPhotos(LB.rid); drawLB(); }
+      catch (e) { $('#lbS').disabled = false; $('#lbS').textContent = '저장 실패'; } };
+    $('#lbS').onclick = save; $('#lbC').onclick = drawLB;
+    inp.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') save(); else if (e.key === 'Escape') drawLB(); };
+  };
+  $('#lbD').onclick = async e => {
+    const b = e.currentTarget;
+    if (b.dataset.arm !== '1') { b.dataset.arm = '1'; b.textContent = '한 번 더 누르면 삭제'; setTimeout(() => { if (b.isConnected) { b.dataset.arm = ''; b.textContent = '삭제'; } }, 4000); return; }
+    b.disabled = true; const rid = LB.rid;
+    if (await delPhoto(rid, ph.id)) { const n = (PHOTOS[rid] || []).length; if (!n) closeLB(); else { LB.i = Math.min(LB.i, n - 1); drawLB(); } }
+  };
+}
 $('#view').addEventListener('click', e => { if (SUPPRESS_CLICK) return; const t = e.target.closest('[data-id]'); if (t) openPeek(t.dataset.id); });
 
 /* ---------- 13. 화면 상태 (새로고침해도 보던 탭 유지) ---------- */
