@@ -197,7 +197,7 @@ table.nt{border-collapse:collapse;table-layout:fixed;font-size:14px}
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, collection, doc, setDoc, updateDoc, deleteDoc, onSnapshot, writeBatch, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, collection, doc, setDoc, updateDoc, deleteDoc, onSnapshot, writeBatch, getDocs, getDocsFromServer } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 /* Firebase 프로젝트 설정 (공개돼도 되는 값. 실제 보호는 로그인 + Firestore 규칙) */
 const FIREBASE_CONFIG = { apiKey: "AIzaSyDDCrvvSF1uAZkOpe5Uf0U3t-8O-JIBVcc", authDomain: "n49-hcs.firebaseapp.com", projectId: "n49-hcs", storageBucket: "n49-hcs.firebasestorage.app", messagingSenderId: "153113029032", appId: "1:153113029032:web:868b9f1f47edad1ba0159d" };
 const LOGIN_EMAIL = 'admin@n49-hcs.app';
@@ -984,22 +984,44 @@ function subscribe(){
   }, err => { $('#status').textContent = '불러오기 오류'; $('#view').innerHTML = `<div class="msg err">기록을 불러오지 못했습니다: ${esc(err && (err.code || err.message) || err)}</div>`; });
 }
 /* 백업 내려받기 / 가져오기 */
-$('#bkDown').onclick = () => {
-  const blob = new Blob([JSON.stringify(RAW)], { type: 'application/json' });
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `N49-HCS_백업_${todayKey()}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+/* 파일 형식: [{id, data, photos:[{id, data}]}] (photos 없는 예전 백업도 가져올 수 있음) */
+async function inChunks(list, size, fn, onStep){
+  for (let i = 0; i < list.length; i += size){ await Promise.all(list.slice(i, i + size).map(fn)); onStep(Math.min(i + size, list.length)); }
+}
+$('#bkDown').onclick = async () => {
+  const btn = $('#bkDown'), st = $('#status'); if (btn.disabled) return;
+  if (!LOADED) { st.textContent = '기록을 불러온 뒤 다시 누르세요'; return; }
+  btn.disabled = true;
+  try {
+    const out = RAW.map(d => ({ id: d.id, data: d.data, photos: [] })); let n = 0;
+    // 서버에서 직접 읽음: 인터넷이 끊겼을 때 사진이 빠진 백업이 만들어지지 않도록
+    await inChunks(out, 25, async o => {
+      const snap = await getDocsFromServer(collection(fs, 'consults', o.id, 'photos'));
+      o.photos = snap.docs.map(p => ({ id: p.id, data: p.data() })); n += o.photos.length;
+    }, k => { st.textContent = `백업 만드는 중… ${k}/${out.length} (사진 ${n}장)`; });
+    const parts = ['[']; out.forEach((o, i) => parts.push((i ? ',' : '') + JSON.stringify(o))); parts.push(']');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(parts, { type: 'application/json' }));
+    a.download = `N49-HCS_백업_${todayKey()}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    st.textContent = `백업 완료: 상담 ${out.length}건 · 사진 ${n}장`;
+  } catch (err) { st.textContent = '백업 실패 (파일을 만들지 않았습니다): ' + (err.code || err.message); }
+  finally { btn.disabled = false; }
 };
 $('#bkUp').onclick = () => $('#bkFile').click();
 $('#bkFile').onchange = async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
   let list; try { list = JSON.parse(await f.text()); if (!Array.isArray(list)) throw 0; } catch { $('#status').textContent = '백업 파일 형식이 아닙니다'; return; }
   list = list.filter(x => x && x.id && x.data);
-  if (!confirm(`백업 ${list.length}건을 저장소에 넣습니다. 같은 ID의 기록은 백업 내용으로 덮어씁니다. 계속할까요?`)) return;
+  const pics = list.flatMap(x => (Array.isArray(x.photos) ? x.photos : []).filter(p => p && p.id && p.data).map(p => ({ rid: String(x.id), id: String(p.id), data: p.data })));
+  if (!confirm(`백업 ${list.length}건(사진 ${pics.length}장)을 저장소에 넣습니다. 같은 ID의 기록은 백업 내용으로 덮어씁니다. 계속할까요?`)) return;
   try {
     for (let i = 0; i < list.length; i += 400){
       const b = writeBatch(fs); list.slice(i, i + 400).forEach(x => b.set(doc(fs, 'consults', String(x.id)), x.data)); await b.commit();
       $('#status').textContent = `가져오는 중… ${Math.min(i + 400, list.length)}/${list.length}`;
     }
-    $('#status').textContent = `백업 ${list.length}건 가져옴`;
+    await inChunks(pics, 5, p => setDoc(doc(fs, 'consults', p.rid, 'photos', p.id), p.data), k => { $('#status').textContent = `사진 가져오는 중… ${k}/${pics.length}`; });
+    Object.keys(PHOTOS).forEach(k => delete PHOTOS[k]);
+    if (PEEK && PEEK.mode === 'view') drawPeek();
+    $('#status').textContent = `백업 ${list.length}건 · 사진 ${pics.length}장 가져옴`;
   } catch (err) { $('#status').textContent = '가져오기 실패: ' + (err.code || err.message); }
 };
 $('#logout').onclick = () => signOut(fbAuth);
