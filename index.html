@@ -146,7 +146,7 @@ table.nt{border-collapse:collapse;table-layout:fixed;font-size:14px}
 .login .newbtn{height:36px}
 .acct{display:flex;gap:4px}.acct[hidden]{display:none}
 .acct button{padding:3px 8px;border-radius:6px;color:var(--text2);font-size:13px}.acct button:hover{background:var(--hover)}
-@media (max-width:900px){.page{padding:0 16px 60px}.board{margin:0 -16px;padding-left:16px;padding-right:16px}.nt .fz{position:static}.drow{grid-template-columns:minmax(0,1fr) !important}.pb{padding:12px 18px 60px}.pr{flex-direction:column}.pr .k{flex:none}.title{font-size:32px;margin-top:28px}}
+@media (max-width:900px){.page{padding:0 16px 60px}.board{margin:0 -16px;padding-left:16px;padding-right:16px}.nt td.fz,.nt th.fz{padding:0 6px}.drow{grid-template-columns:minmax(0,1fr) !important}.pb{padding:12px 18px 60px}.pr{flex-direction:column}.pr .k{flex:none}.title{font-size:32px;margin-top:28px}}
 </style>
 </head>
 <body>
@@ -381,10 +381,13 @@ function renderTabs(){
 addEventListener('hashchange', () => { const i = VIEWS.findIndex(v => v.h === location.hash.slice(1)); if (i >= 0 && i !== CUR) { CUR = i; renderTabs(); render(); } });
 
 /* ---------- 8. 표 ---------- */
+const MOBILE = matchMedia('(max-width:900px)');
+MOBILE.addEventListener('change', () => render());
 function tableHTML(rows, cols){
-  const total = cols.reduce((s,c) => s + c[1], 0);
-  // ID Code 열(과 그 왼쪽 열)은 옆으로 넘겨도 고정
-  const ti = cols.findIndex(c => ptype(c[0]) === 'title'), lefts = []; let acc = 0; cols.forEach((c,i) => { lefts[i] = acc; acc += c[1]; });
+  // ID Code 열(과 그 왼쪽 열)은 옆으로 넘겨도 고정. 휴대폰 폭에서는 고정 열을 좁혀 나머지 표가 보이게 함
+  const ti = cols.findIndex(c => ptype(c[0]) === 'title'), lefts = [];
+  if (MOBILE.matches) cols = cols.map((c,i) => i <= ti ? [c[0], Math.min(c[1], i === ti ? 128 : 70)] : c);
+  const total = cols.reduce((s,c) => s + c[1], 0); let acc = 0; cols.forEach((c,i) => { lefts[i] = acc; acc += c[1]; });
   const fz = i => i <= ti ? ` fz${i === ti ? ' fzl' : ''}" style="left:${lefts[i]}px` : '';
   let h = `<table class="nt" style="width:${total}px"><colgroup>${cols.map(c => `<col style="width:${c[1]}px">`).join('')}</colgroup><thead><tr>${cols.map((c,i) => `<th class="${fz(i)}" title="${esc(c[0])}"><span class="ti">${TICON[ptype(c[0])]||'Σ'}</span>${esc(c[0])}</th>`).join('')}</tr></thead><tbody>`;
   for (const r of rows){
