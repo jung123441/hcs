@@ -384,11 +384,11 @@ addEventListener('hashchange', () => { const i = VIEWS.findIndex(v => v.h === lo
 const MOBILE = matchMedia('(max-width:900px)');
 MOBILE.addEventListener('change', () => render());
 function tableHTML(rows, cols){
-  // ID Code 열(과 그 왼쪽 열)은 옆으로 넘겨도 고정. 휴대폰 폭에서는 고정 열을 좁혀 나머지 표가 보이게 함
-  const ti = cols.findIndex(c => ptype(c[0]) === 'title'), lefts = [];
-  if (MOBILE.matches) cols = cols.map((c,i) => i <= ti ? [c[0], Math.min(c[1], i === ti ? 128 : 70)] : c);
+  // ID Code 열(과 그 왼쪽 열)은 옆으로 넘겨도 고정. 휴대폰 폭에서는 ID Code 열만 좁혀서 맨 왼쪽에 고정
+  const ti = cols.findIndex(c => ptype(c[0]) === 'title'), lefts = [], mob = MOBILE.matches;
+  if (mob) cols = cols.map((c,i) => i === ti ? [c[0], Math.min(c[1], 128)] : c);
   const total = cols.reduce((s,c) => s + c[1], 0); let acc = 0; cols.forEach((c,i) => { lefts[i] = acc; acc += c[1]; });
-  const fz = i => i <= ti ? ` fz${i === ti ? ' fzl' : ''}" style="left:${lefts[i]}px` : '';
+  const fz = i => (mob ? i === ti : i <= ti) ? ` fz${i === ti ? ' fzl' : ''}" style="left:${mob ? 0 : lefts[i]}px` : '';
   let h = `<table class="nt" style="width:${total}px"><colgroup>${cols.map(c => `<col style="width:${c[1]}px">`).join('')}</colgroup><thead><tr>${cols.map((c,i) => `<th class="${fz(i)}" title="${esc(c[0])}"><span class="ti">${TICON[ptype(c[0])]||'Σ'}</span>${esc(c[0])}</th>`).join('')}</tr></thead><tbody>`;
   for (const r of rows){
     h += `<tr class="r" data-id="${esc(r._id)}">` + cols.map((c,i) => {
