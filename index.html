@@ -109,7 +109,12 @@ table.nt{border-collapse:collapse;table-layout:fixed;font-size:14px}
 .scv{font-size:34px;font-weight:700;color:#1f3864;line-height:1.1}.scv small{font-size:14px;margin-left:2px;color:var(--text2);font-weight:500}
 .scd{font-size:15px;font-weight:600;color:var(--text2)}.scd span{display:block;font-size:12px;font-weight:400}.scd.up{color:#2e7d4f}.scd.dn{color:#c4453c}
 #tip{position:fixed;z-index:60;pointer-events:none;background:#fff;border-radius:8px;box-shadow:0 0 0 1px rgba(15,15,15,.06),0 4px 12px rgba(15,15,15,.15);padding:7px 10px;font-size:12px;display:none;white-space:nowrap}
-#peek{position:fixed;top:0;right:0;bottom:0;width:min(640px,100vw);background:#fff;z-index:50;box-shadow:rgba(15,15,15,.04) 0 0 0 1px,rgba(15,15,15,.06) 0 9px 24px;transform:translateX(105%);transition:transform .18s;overflow-y:auto}
+#pgrip{position:fixed;top:0;bottom:0;right:min(var(--pw,640px),100vw);width:10px;margin-right:-5px;cursor:col-resize;z-index:51;display:none;touch-action:none}
+#pgrip::after{content:'';position:absolute;top:50%;left:3px;width:4px;height:44px;margin-top:-22px;border-radius:2px;background:rgba(15,15,15,.22);opacity:0;transition:opacity .15s}
+#pgrip:hover::after,#pgrip.drag::after{opacity:1}
+#peek.on~#pgrip{display:block}
+body.pdrag{user-select:none;cursor:col-resize}body.pdrag #peek{transition:none}
+#peek{position:fixed;top:0;right:0;bottom:0;width:min(var(--pw,640px),100vw);background:#fff;z-index:50;box-shadow:rgba(15,15,15,.04) 0 0 0 1px,rgba(15,15,15,.06) 0 9px 24px;transform:translateX(105%);transition:transform .18s;overflow-y:auto}
 #peek.on{transform:none}
 .ph{position:sticky;top:0;background:#fff;height:48px;display:flex;align-items:center;padding:0 12px;gap:6px;color:var(--text3);z-index:2;border-bottom:1px solid transparent}
 .ph .sp{flex:1}
@@ -169,7 +174,7 @@ table.nt{border-collapse:collapse;table-layout:fixed;font-size:14px}
 .lb-a{position:absolute;top:50%;transform:translateY(-50%);left:8px;width:36px;height:36px;border-radius:18px !important;background:rgba(0,0,0,.45) !important;font-size:22px !important;line-height:1}.lb-a.r{left:auto;right:8px}
 .lb-f input{flex:1;font:inherit;font-size:16px;background:#2b2b2b;color:#eee;border:1px solid #444;border-radius:6px;padding:4px 8px}
 .lb-cap .empty{color:#888}
-@media (max-width:900px){.ps-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.ps-x{opacity:1}#lb{padding:8px}}
+@media (max-width:900px){#pgrip{display:none !important}#peek{width:100vw}.ps-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.ps-x{opacity:1}#lb{padding:8px}}
 @media (max-width:900px){.page{padding:0 16px 60px}.board{margin:0 -16px;padding-left:16px;padding-right:16px}.nt td.fz,.nt th.fz{padding:0 6px}.drow{grid-template-columns:minmax(0,1fr) !important}.pb{padding:12px 18px 60px}.pr{flex-direction:column}.pr .k{flex:none}.title{font-size:32px;margin-top:28px}}
 </style>
 </head>
@@ -192,7 +197,7 @@ table.nt{border-collapse:collapse;table-layout:fixed;font-size:14px}
   <div class="foot" id="foot"></div>
 </div>
 <div id="scrim"></div>
-<aside id="peek"></aside>
+<aside id="peek"></aside><div id="pgrip" title="끌어서 창 너비 조절 · 두 번 누르면 원래 크기"></div>
 <div id="tip"></div>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -832,6 +837,21 @@ document.addEventListener('keydown', e => {
   if (LB) { if (e.key === 'Escape') closeLB(); else if (e.key === 'ArrowLeft') lbGo(-1); else if (e.key === 'ArrowRight') lbGo(1); return; }
   if (e.key === 'Escape' && PEEK && PEEK.mode === 'view') closePeek();
 });
+/* 상세 창 너비 조절: 왼쪽 가장자리를 끌어서 조절, 두 번 누르면 기본(640px). 너비는 이 브라우저에 저장 */
+(function () {
+  const g = $('#pgrip'), root = document.documentElement, KEY = 'hcs.peekW';
+  const setW = w => { w = Math.max(380, Math.min(Math.round(w), innerWidth - 80)); root.style.setProperty('--pw', w + 'px'); return w; };
+  let cur = +localStorage.getItem(KEY) || 0; if (cur) cur = setW(cur);
+  g.addEventListener('pointerdown', e => {
+    e.preventDefault(); g.setPointerCapture(e.pointerId); g.classList.add('drag'); document.body.classList.add('pdrag');
+    const mv = ev => { cur = setW(innerWidth - ev.clientX); };
+    const up = () => { g.removeEventListener('pointermove', mv); g.removeEventListener('pointerup', up); g.removeEventListener('pointercancel', up);
+      g.classList.remove('drag'); document.body.classList.remove('pdrag'); if (cur) localStorage.setItem(KEY, cur); };
+    g.addEventListener('pointermove', mv); g.addEventListener('pointerup', up); g.addEventListener('pointercancel', up);
+  });
+  g.addEventListener('dblclick', () => { cur = 0; root.style.removeProperty('--pw'); localStorage.removeItem(KEY); });
+  addEventListener('resize', () => { if (cur) cur = setW(cur); });
+})();
 
 /* ---------- 12-1. 대상자 사진 (consults/{id}/photos, 브라우저에서 줄여 저장) ---------- */
 const PHOTOS = {};          // rid -> [{id, data, w, h, date, cap, created}]
