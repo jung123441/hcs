@@ -142,6 +142,18 @@ body.pdrag{user-select:none;cursor:col-resize}body.pdrag #peek{transition:none}
 .empty{color:var(--text3)}
 .msg{padding:40px 0;color:var(--text2)}
 .err{color:#d44c47}
+[data-pick]{cursor:pointer}
+#pl{position:fixed;inset:0;z-index:44;background:rgba(15,15,15,.35);display:flex;align-items:center;justify-content:center;padding:24px}
+#pl[hidden]{display:none}
+.pl-p{background:#fff;border-radius:10px;width:min(1040px,100%);max-height:100%;display:flex;flex-direction:column;box-shadow:0 8px 30px rgba(15,15,15,.25);overflow:hidden}
+.pl-h{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid #ededeb;font-size:15px}.pl-h .sp{flex:1}.pl-n{color:var(--text2);font-size:13px}
+.pl-h button{padding:4px 9px;border-radius:6px;color:var(--text2)}.pl-h button:hover{background:var(--hover)}
+.pl-b{overflow:auto}
+.pl-b table{width:100%;border-collapse:collapse;font-size:13px}
+.pl-b th{position:sticky;top:0;background:#f7f7f5;text-align:left;font-weight:500;color:var(--text2);padding:7px 10px;white-space:nowrap}
+.pl-b td{padding:7px 10px;border-top:1px solid #f0f0ee;white-space:nowrap}.pl-b td:nth-child(7){white-space:normal;min-width:150px}
+.pl-b tbody tr{cursor:pointer}.pl-b tbody tr:hover{background:var(--hover)}
+@media (max-width:900px){#pl{padding:8px}.pl-b table{font-size:12px}}
 #scrim{position:fixed;inset:0;z-index:45;display:none}
 #scrim.on{display:block}
 .foot{color:var(--text3);font-size:12px;margin-top:40px}
@@ -538,13 +550,16 @@ async function moveNext(id, day, v){
 
 /* ---------- 10. 차트 ---------- */
 function groupCount(rows, prop, opts = {}){
-  const m = new Map(), multi = ptype(prop) === 'multi_select';
-  for (const r of rows){ for (const x of (multi ? (r[prop]||[]) : [r[prop]])){ if (x == null || x === '') continue; m.set(x, (m.get(x)||0) + 1); } }
+  const m = new Map(), rm = new Map(), multi = ptype(prop) === 'multi_select';
+  for (const r of rows){ for (const x of (multi ? (r[prop]||[]) : [r[prop]])){ if (x == null || x === '') continue; m.set(x, (m.get(x)||0) + 1); if (!rm.has(x)) rm.set(x, []); rm.get(x).push(r); } }
   let keys;
   if (opts.order) keys = opts.order.filter(k => m.has(k));
   else { keys = [...m.keys()]; const oo = OPTORDER[prop]; if (opts.sortAsc || !oo) keys.sort((a,b) => a.localeCompare(b,'ko')); else keys.sort((a,b) => oo.indexOf(a) - oo.indexOf(b)); }
-  return keys.map(k => [k, m.get(k)]);
+  return keys.map(k => { const g = [k, m.get(k)]; g.rows = rm.get(k); return g; });
 }
+/* 차트 수치를 누르면 해당 기록 목록: 표시 요소에 data-pick 번호를 달고 PICKS에 기록 묶음을 둠 */
+let PICKS = [];
+const pickAttr = rows => rows && rows.length ? ` data-pick="${PICKS.push(rows) - 1}"` : '';
 function donutSVG(groups, theme, unit){
   const total = groups.reduce((s,g) => s + g[1], 0);
   let colors;
@@ -556,7 +571,7 @@ function donutSVG(groups, theme, unit){
     const frac = total ? g[1]/total : 0, a1 = a0 + frac * Math.PI * 2, gap = groups.length > 1 ? 0.012 : 0;
     const s = a0 + gap, e = Math.max(s, a1 - gap), [x1,y1] = P(s,R), [x2,y2] = P(e,R);
     const d = frac >= .999 ? `M${cx} ${cy-R} A${R} ${R} 0 1 1 ${cx-0.01} ${cy-R}` : `M${x1} ${y1} A${R} ${R} 0 ${(e-s) > Math.PI ? 1 : 0} 1 ${x2} ${y2}`;
-    arcs += `<path d="${d}" fill="none" stroke="${colors[i]}" stroke-width="${th}" data-tip="${esc(g[0])}|${g[1]} ${unit}|${(frac*100).toFixed(1)}%"/>`;
+    arcs += `<path d="${d}" fill="none" stroke="${colors[i]}" stroke-width="${th}"/><path d="${d}" fill="none" stroke="transparent" stroke-width="30" data-tip="${esc(g[0])}|${g[1]} ${unit}|${(frac*100).toFixed(1)}%"${pickAttr(g.rows)}/>`;
     const am = (a0 + a1)/2, [lx1,ly1] = P(am, R + 8), [lx2,ly2] = P(am, R + 30), right = Math.cos(am) >= 0, dn = Math.sin(am) > 0, tx = lx2 + (right?4:-4), an = right ? 'start' : 'end';
     labels += `<path d="M${lx1} ${ly1} L${lx2} ${ly2}" stroke="#c9c8c4" fill="none"/><text x="${tx}" y="${ly2 + (dn ? 10 : -4)}" font-size="9.5" fill="rgba(55,53,47,.65)" text-anchor="${an}">${esc(g[0])}</text><text x="${tx}" y="${ly2 + (dn ? 22 : 8)}" font-size="9.5" fill="rgba(55,53,47,.65)" text-anchor="${an}">${g[1]} (${(frac*100).toFixed(frac===1?0:1)}%)</text>`;
     a0 = a1;
@@ -572,7 +587,7 @@ function columnSVG(groups, theme, unit, opt = {}){
   groups.forEach((g,i) => {
     const cx = padL + pw/n*(i+.5), h = g[1]/max*ph, y = padT + ph - h, rr = Math.min(3, h, bw/2);
     s += `<path d="M${cx-bw/2} ${padT+ph} V${y+rr} Q${cx-bw/2} ${y} ${cx-bw/2+rr} ${y} H${cx+bw/2-rr} Q${cx+bw/2} ${y} ${cx+bw/2} ${y+rr} V${padT+ph}Z" fill="${colors[i]}"/>`;
-    s += `<rect x="${cx - pw/n/2}" y="${padT}" width="${pw/n}" height="${ph}" fill="transparent" data-tip="${esc(g[0])}|${g[1]} ${unit}|"/>`;
+    s += `<rect x="${cx - pw/n/2}" y="${padT}" width="${pw/n}" height="${ph}" fill="transparent" data-tip="${esc(g[0])}|${g[1]} ${unit}|"${pickAttr(g.rows)}/>`;
     s += `<text x="${cx}" y="${y-6}" font-size="10" text-anchor="middle" fill="rgba(55,53,47,.65)">${g[1]}</text>`;
     s += opt.rotate ? `<text transform="translate(${cx+4},${padT+ph+12}) rotate(-40)" font-size="10" text-anchor="end" fill="rgba(55,53,47,.65)">${esc(g[0])}</text>` : `<text x="${cx}" y="${padT+ph+16}" font-size="10.5" text-anchor="middle" fill="rgba(55,53,47,.65)">${esc(g[0])}</text>`;
   });
@@ -586,8 +601,8 @@ function barSVG(groups, theme, unit, stack){
   groups.forEach((g,i) => {
     const y = padT + i*rowH + 6;
     s += `<text x="${padL-6}" y="${y+8}" font-size="10.5" text-anchor="end" fill="rgba(55,53,47,.7)">${esc(g[0])}</text>`;
-    if (stack){ let x = padL; g[2].forEach(([k,c]) => { const w = c/max*pw; s += `<rect x="${x}" y="${y}" width="${Math.max(0,w-1)}" height="8" rx="1.5" fill="${stack[k]}" data-tip="${esc(g[0])} · ${esc(k)}|${c} ${unit}|"/>`; x += w; }); }
-    else s += `<rect x="${padL}" y="${y}" width="${g[1]/max*pw}" height="8" rx="2" fill="${MONO[theme]}" data-tip="${esc(g[0])}|${g[1]} ${unit}|"/>`;
+    if (stack){ let x = padL; g[2].forEach(([k,c,rr]) => { const w = c/max*pw; s += `<rect x="${x}" y="${y}" width="${Math.max(0,w-1)}" height="8" rx="1.5" fill="${stack[k]}"/><rect x="${x}" y="${y-5}" width="${Math.max(0,w-1)}" height="18" fill="transparent" data-tip="${esc(g[0])} · ${esc(k)}|${c} ${unit}|"${pickAttr(rr)}/>`; x += w; }); }
+    else s += `<rect x="${padL}" y="${y}" width="${g[1]/max*pw}" height="8" rx="2" fill="${MONO[theme]}"/><rect x="${padL}" y="${y-5}" width="${g[1]/max*pw + 30}" height="18" fill="transparent" data-tip="${esc(g[0])}|${g[1]} ${unit}|"${pickAttr(g.rows)}/>`;
     s += `<text x="${padL + g[1]/max*pw + 5}" y="${y+8}" font-size="10" fill="rgba(55,53,47,.65)">${g[1]}</text>`;
   });
   return svgEl(W, H, s);
@@ -614,7 +629,7 @@ function lineSVG(points, color, unit, showLabels){
 }
 function bindTips(root){
   root.querySelectorAll('[data-tip]').forEach(el => {
-    el.addEventListener('mousemove', e => { const [a,b,c] = el.dataset.tip.split('|'); showTip(e, `<b>${a}</b><br>${b}${c ? ' · ' + c : ''}`); });
+    el.addEventListener('mousemove', e => { const [a,b,c] = el.dataset.tip.split('|'); showTip(e, `<b>${a}</b><br>${b}${c ? ' · ' + c : ''}${el.dataset.pick != null ? '<br><span style="color:#9b9a97">눌러서 대상자 보기</span>' : ''}`); });
     el.addEventListener('mouseleave', hideTip);
   });
 }
@@ -681,7 +696,7 @@ function peekScoreHTML(r){
   const head = `<div class="scsum"><div><div class="scl">이번 상담 종합 점수</div><div class="scv">${cur ? Math.round(cur[1]) : '-'}<small>점</small></div></div>${d != null ? `<div class="scd ${d > 0 ? 'up' : d < 0 ? 'dn' : ''}">${d > 0 ? '▲ ' + d : d < 0 ? '▼ ' + (-d) : '변화 없음'}<span>직전 상담 대비</span></div>` : ''}<div class="scl" style="align-self:end">상담 ${keys.length}회 · ${esc(keys[0])} ~ ${esc(keys[keys.length-1])}</div></div>`;
   return `<div class="pscore"><div class="pst">종합 건강 점수 추이</div>${head}${multiLineSVG(keys, series, {W:640, H:260, mark:ci})}${legendHTML(series.map(s => s.label), series.map(s => s.color))}</div>`;
 }
-function renderChartView(v){  const c = v.chart, rows = rowsOf(v), el = $('#view');
+function renderChartView(v){  const c = v.chart, rows = rowsOf(v), el = $('#view'); PICKS = [];
   if (c.type === 'donut'){
     let g = groupCount(rows, c.group, {sortAsc: c.sortAsc}); if (c.mainSort === 'y-desc') g = g.slice().sort((a,b) => b[1]-a[1]);
     el.innerHTML = `<div style="max-width:520px;margin:20px auto">${donutSVG(g, c.theme, c.unit)}${legendHTML(g.map(x=>x[0]), themeColors(c.theme, g.length))}</div>`;
@@ -700,7 +715,7 @@ function renderChartView(v){  const c = v.chart, rows = rowsOf(v), el = $('#view
 
 /* ---------- 11. 대시보드 ---------- */
 function renderDashboard(){
-  const all = RECS.filter(qmatch), tk = todayKey(), ym = tk.slice(0,7), yy = tk.slice(0,4);
+  const all = RECS.filter(qmatch), tk = todayKey(), ym = tk.slice(0,7), yy = tk.slice(0,4); PICKS = [];
   const inM = r => str(r['상담일자']).startsWith(ym), inY = r => str(r['상담일자']).startsWith(yy), hosp = r => (r['의료 기관 연계']||[]).includes('병원 연계');
   const donutW = (title, rows, theme) => { let g = groupCount(rows, '상담 구분', {sortAsc:true}); if (theme === 'blue') g = g.slice().sort((a,b)=>b[1]-a[1]); return `<div class="wd"><div class="wt">${title}</div><div class="wb">${donutSVG(g, theme, '건')}</div></div>`; };
   const mL = `${+yy}년 ${+ym.slice(5,7)}월`;
@@ -709,7 +724,7 @@ function renderDashboard(){
   const vul = groupCount(all, '취약근로자 분류', {order:['고혈압','당뇨','이상지질혈증','기타','고혈압전단계','당뇨전단계','이상지질혈증주의','55세 이상','고령자','초고령자']});
   const lv = all.filter(latestVuln), coV = groupCount(lv, '협력사명').sort((a,b) => b[1]-a[1]);
   const sk = [...new Set(lv.map(r => r['협력사명']).filter(Boolean))].sort((a,b) => a.localeCompare(b,'ko')), sc = {}; sk.forEach((k,i) => sc[k] = COLORFUL[i % COLORFUL.length]);
-  const vf = ['고혈압','당뇨','이상지질혈증','55세 이상','고령자','초고령자'].map(f => { const rs = lv.filter(r => (r['취약근로자 분류']||[]).includes(f)); return [f, rs.length, sk.map(k => [k, rs.filter(r => r['협력사명'] === k).length]).filter(s => s[1])]; }).filter(g => g[1]);
+  const vf = ['고혈압','당뇨','이상지질혈증','55세 이상','고령자','초고령자'].map(f => { const rs = lv.filter(r => (r['취약근로자 분류']||[]).includes(f)); const g = [f, rs.length, sk.map(k => { const rr = rs.filter(r => r['협력사명'] === k); return [k, rr.length, rr]; }).filter(s => s[1])]; g.rows = rs; return g; }).filter(g => g[1]);
   $('#view').innerHTML = `<div class="dash">
     <div class="drow" style="grid-template-columns:repeat(4,minmax(0,1fr))">${donutW(`총 상담 건수(${mL})`, all.filter(inM), 'blue')}${donutW(`총 상담 건수(${yy}년 누계)`, all.filter(inY), 'colorful')}${donutW(`병원 연계 건수(${mL})`, all.filter(r => inM(r) && hosp(r)), 'red')}${donutW(`병원 연계 건수(${yy}년 누계)`, all.filter(r => inY(r) && hosp(r)), 'green')}</div>
     <div class="drow" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="wd"><div class="wt">관리 상태별 건수</div><div class="wb">${columnSVG(cyc, 'colorful', '건')}</div></div><div class="wd"><div class="wt">협력사별 상담 건수</div><div class="wb">${columnSVG(co, 'blue', '건', {rotate:true})}</div></div></div>
@@ -835,8 +850,24 @@ $('#newBtn').onclick = () => { PEEK = {mode:'new', draft:blankDraft()}; drawPeek
 $('#scrim').onclick = () => { if (PEEK && PEEK.mode !== 'view') return; closePeek(); };
 document.addEventListener('keydown', e => {
   if (LB) { if (e.key === 'Escape') closeLB(); else if (e.key === 'ArrowLeft') lbGo(-1); else if (e.key === 'ArrowRight') lbGo(1); return; }
+  if (e.key === 'Escape' && PL && !PEEK) { closePL(); return; }
   if (e.key === 'Escape' && PEEK && PEEK.mode === 'view') closePeek();
 });
+/* 차트 수치 → 대상자 목록 창 (상세 창보다 아래 층: 행을 누르면 상세 창이 위에 열리고, 닫으면 목록으로 돌아옴) */
+let PL = null;
+function openPL(title, rows){
+  PL = { title, rows: rows.slice().sort((x, y) => str(y['상담일자']).localeCompare(str(x['상담일자'])) || str(x['ID Code']).localeCompare(str(y['ID Code']), 'ko')) };
+  let el = document.getElementById('pl');
+  if (!el) {
+    el = document.createElement('div'); el.id = 'pl'; document.body.appendChild(el);
+    el.addEventListener('click', e => { if (e.target === el || e.target.closest('#plx')) return closePL(); const tr = e.target.closest('[data-id]'); if (tr) openPeek(tr.dataset.id); });
+  }
+  const people = new Set(PL.rows.map(r => r['ID Code'] || r._id)).size;
+  el.innerHTML = `<div class="pl-p"><div class="pl-h"><b>${esc(PL.title)}</b><span class="pl-n">${PL.rows.length}건 · ${people}명</span><span class="sp"></span><button id="plx">닫기 ✕</button></div>
+    <div class="pl-b"><table><thead><tr><th>#</th><th>ID Code</th><th>협력사</th><th>공종</th><th>상담일자</th><th>상담 구분</th><th>취약근로자 분류</th><th>상담주기</th><th>차기 상담예정일</th></tr></thead><tbody>${PL.rows.map((r, i) => `<tr data-id="${esc(r._id)}"><td>${i + 1}</td><td>${esc(r['ID Code'] || '')}</td><td>${esc(r['협력사명'] || '')}</td><td>${esc(r['공종'] || '')}</td><td>${esc(str(r['상담일자']))}</td><td>${esc(r['상담 구분'] || '')}</td><td>${esc((r['취약근로자 분류'] || []).join(', '))}</td><td>${esc(r['상담주기'] || '')}</td><td>${esc(str(r['차기 상담예정일 1']))}</td></tr>`).join('')}</tbody></table></div></div>`;
+  el.hidden = false; hideTip();
+}
+function closePL(){ PL = null; const el = document.getElementById('pl'); if (el) el.hidden = true; }
 /* 상세 창 너비 조절: 왼쪽 가장자리를 끌어서 조절, 두 번 누르면 기본(640px). 너비는 이 브라우저에 저장 */
 (function () {
   const g = $('#pgrip'), root = document.documentElement, KEY = 'hcs.peekW';
@@ -961,7 +992,10 @@ function drawLB(){
     if (await delPhoto(rid, ph.id)) { const n = (PHOTOS[rid] || []).length; if (!n) closeLB(); else { LB.i = Math.min(LB.i, n - 1); drawLB(); } }
   };
 }
-$('#view').addEventListener('click', e => { if (SUPPRESS_CLICK) return; const t = e.target.closest('[data-id]'); if (t) openPeek(t.dataset.id); });
+$('#view').addEventListener('click', e => { if (SUPPRESS_CLICK) return;
+  const pk = e.target.closest('[data-pick]');
+  if (pk && PICKS[+pk.dataset.pick]) { const [a, b] = (pk.dataset.tip || '').split('|'), wt = pk.closest('.wd') && pk.closest('.wd').querySelector('.wt'); openPL((wt ? wt.textContent + ' · ' : '') + a, PICKS[+pk.dataset.pick]); return; }
+  const t = e.target.closest('[data-id]'); if (t) openPeek(t.dataset.id); });
 
 /* ---------- 13. 화면 상태 (새로고침해도 보던 탭 유지) ---------- */
 function saveHot(){ try { localStorage.setItem('hcs_ui', JSON.stringify({cur: CUR, trend: TREND_ID})); } catch(e){} }
