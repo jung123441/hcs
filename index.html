@@ -1208,14 +1208,22 @@ function guessFromName(fn){
   if ((x = fn.match(/(?:^|\D)(2\d)(\d{2})(\d{2})(?=\D|$)/))) d = ymd(2000 + +x[1], +x[2], +x[3]);
   if (!d && (x = fn.match(/_(\d{1,2})\.(\d{1,2})/))) d = ymd(yr(+x[1]), +x[1], +x[2]);
   if (!d && (x = fn.match(/\)(\d{2})(\d{2})\(/))) d = ymd(yr(+x[1]), +x[1], +x[2]);
-  return { co, date: d || t };
+  return { co, date: d || t, dated: !!d };
+}
+// 파일 이름에 날짜가 없으면 본문 앞쪽의 검사 일시(2026.12.18 / 26.12.25)를 씀
+function dateFromText(text){
+  const x = text.slice(0, 3000).match(/(?:^|\D)(20)?(2\d)\.\s?(\d{1,2})\.\s?(\d{1,2})(?!\d)/);
+  if (!x) return '';
+  const mo = +x[3], dd = +x[4];
+  return mo >= 1 && mo <= 12 && dd >= 1 && dd <= 31 ? `20${x[2]}-${pad2(mo)}-${pad2(dd)}` : '';
 }
 async function addAttFiles(files){
   ATT_MSG = '파일 읽는 중…'; render();
   for (const f of files) {
     try {
       const buf = await f.arrayBuffer(), text = /\.hwpx$/i.test(f.name) ? await hwpxText(buf) : await hwpText(buf);
-      const g = guessFromName(f.name); ATT_PENDING.push({ file: f.name, co: g.co, date: g.date, names: namesFrom(text) });
+      const g = guessFromName(f.name), td = g.dated ? '' : dateFromText(text);
+      ATT_PENDING.push({ file: f.name, co: g.co, date: td || g.date, names: namesFrom(text) });
     } catch (e) { ATT_PENDING.push({ file: f.name, co: '', date: todayKey(), names: [], err: '읽지 못함 (' + (e && e.message || e) + ')' }); }
   }
   ATT_MSG = ''; render();
@@ -1228,7 +1236,11 @@ async function saveAtt(){
   for (const [d, ps] of Object.entries(byDate)) {
     // 같은 날 이미 넣어 둔 다른 협력사 명단(저장소 + 임시 반영분)은 그대로 두고 이번 협력사만 바꿈
     const cur = ATT[d] || { byCo: {}, files: [] }, byCo = { ...(cur.byCo || {}) }, files = [...(cur.files || [])];
-    ps.forEach(p => { const key = Object.keys(byCo).find(k => normCo(k) === normCo(p.co)) || p.co; byCo[key] = p.names; if (!files.includes(p.file)) files.push(p.file); });
+    // 이번에 넣는 협력사 명단은 기존 것을 바꾸되, 같은 날·같은 협력사 파일이 여러 개면 합침
+    const done = new Set();
+    ps.forEach(p => { const key = Object.keys(byCo).find(k => normCo(k) === normCo(p.co)) || p.co;
+      byCo[key] = done.has(key) ? [...new Set([...byCo[key], ...p.names])] : p.names; done.add(key);
+      if (!files.includes(p.file)) files.push(p.file); });
     try { await setDoc(doc(fs, 'attendance', d), { byCo, files, updated: Date.now() }); delete ATT_LOCAL[d]; }
     catch (e) { fail = e && (e.code || e.message) || String(e); ATT_LOCAL[d] = { byCo, files }; }
   }
