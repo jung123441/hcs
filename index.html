@@ -321,9 +321,11 @@ function calc(r){
 }
 function computeAll(){
   RECS.forEach(calc);
+  // 같은 사람 판단: ID Code 끝의 공백·숫자 꼬리(예: 「김부일(721113)176」)는 떼고 비교
+  const pk = r => str(r['ID Code']).replace(/\)\s*\d*\s*$/, ')').trim();
   const latest = {};
-  for (const r of RECS){ const id = r['ID Code']; if (E(id) || E(r['상담일자'])) continue; if (!latest[id] || r['상담일자'] > latest[id]['상담일자']) latest[id] = r; }
-  for (const r of RECS) r['대상자 최신 상담(차트용)'] = !!(r['ID Code'] && latest[r['ID Code']] === r);
+  for (const r of RECS){ const id = pk(r); if (E(id) || E(r['상담일자'])) continue; if (!latest[id] || r['상담일자'] > latest[id]['상담일자']) latest[id] = r; }
+  for (const r of RECS) r['대상자 최신 상담(차트용)'] = !!(r['ID Code'] && latest[pk(r)] === r);
   // 상담 지연: 그 사람의 최신 기록이 종료가 아니고 차기 상담예정일이 오늘보다 앞이면 지난 날수
   const t = todayKey(), day = s => Date.UTC(+s.slice(0,4), +s.slice(5,7) - 1, +s.slice(8,10));
   for (const r of RECS){ const nx = str(r['차기 상담예정일 1']);
