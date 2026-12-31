@@ -244,7 +244,7 @@ const FIELDS = [
 ];
 const KEY = {}, TYPE = {}, OPT = {}, OPTORDER = {};
 for (const [k,n,t] of FIELDS){ KEY[n] = k; TYPE[n] = t; if (OPTS[k]) { OPT[n] = {}; OPTORDER[n] = OPTS[k].map(o => o[0]); OPTS[k].forEach(o => OPT[n][o[0]] = o[1]); } }
-Object.assign(TYPE, {'차기 상담예정일(달력용) 1':'formula','상담일자(날짜)':'formula','대상자 최신 상담(차트용)':'formula'});
+Object.assign(TYPE, {'지연 일수':'number','차기 상담예정일(달력용) 1':'formula','상담일자(날짜)':'formula','대상자 최신 상담(차트용)':'formula'});
 const LONG = ['상담 내용(증상/호소)','조치 사항/진행 경과','비고'];
 
 let RECS = [];
@@ -324,6 +324,10 @@ function computeAll(){
   const latest = {};
   for (const r of RECS){ const id = r['ID Code']; if (E(id) || E(r['상담일자'])) continue; if (!latest[id] || r['상담일자'] > latest[id]['상담일자']) latest[id] = r; }
   for (const r of RECS) r['대상자 최신 상담(차트용)'] = !!(r['ID Code'] && latest[r['ID Code']] === r);
+  // 상담 지연: 그 사람의 최신 기록이 종료가 아니고 차기 상담예정일이 오늘보다 앞이면 지난 날수
+  const t = todayKey(), day = s => Date.UTC(+s.slice(0,4), +s.slice(5,7) - 1, +s.slice(8,10));
+  for (const r of RECS){ const nx = str(r['차기 상담예정일 1']);
+    r['지연 일수'] = r['대상자 최신 상담(차트용)'] && r['상담주기'] !== '종료' && /^\d{4}-\d{2}-\d{2}$/.test(nx) && nx < t ? Math.round((day(t) - day(nx)) / 864e5) : null; }
 }
 
 /* ---------- 3. 표시 ---------- */
@@ -363,6 +367,9 @@ const ICON = {
 const VIEWS = [
   {h:'dashboard', n:'관리 대시보드', t:'dashboard'},
   {h:'all', n:'전체 상담 기록', t:'table', cols:FULL_COLS, sort:byDateDesc},
+  {h:'overdue', n:'상담 지연자', t:'table', filter: r => r['지연 일수'] != null, group:'협력사명',
+    sort:(a,b) => (b['지연 일수'] - a['지연 일수']) || str(a['ID Code']).localeCompare(str(b['ID Code']), 'ko'),
+    cols:W('ID Code~150|지연 일수~90|차기 상담예정일 1~123|상담일자~110|상담주기~110|공종~90|상담 구분~110|취약근로자 분류~260|특검 유소견~120|수축기~70|이완기~70|공복~70|식후~70|의료 기관 연계~140|조치 사항/진행 경과~260')},
   {h:'schedule', n:'차기 상담 일정', t:'calendar', by:'차기 상담예정일 1', props:['ID Code','성명','상담주기','협력사명','공종','의료 기관 연계','복약 확인','생체수치 판정']},
   {h:'risk-grade', n:'위험군 등급별 현황', t:'chart', chart:{type:'donut', group:'위험군 등급(차트용)', sortAsc:true, theme:'colorful', unit:'건', mainSort:'y-desc'}},
   {h:'by-company', n:'협력사별 관리 현황', t:'table', filter:latestVuln, sort:byDateDesc, group:'협력사명',
@@ -411,12 +418,12 @@ const todayKey = () => { const t = new Date(); return `${t.getFullYear()}-${pad2
 const GROUPS = [
   ['대시보드', ['dashboard']],
   ['상담 기록', ['all', 'person', 'tk']],
-  ['일정', ['schedule']],
+  ['일정', ['schedule', 'overdue']],
   ['현황', ['risk-grade', 'risk-cycle', 'by-company', 'by-factor', 'by-cycle']],
   ['추이', ['trend-score', 'trend-sbp', 'trend-dbp', 'trend-fbs', 'trend-pbs', 'trend-ldl', 'trend-tg']]
 ].map(([n, hs]) => [n, hs.map(h => VIEWS.findIndex(v => v.h === h)).filter(i => i >= 0)]);
 { const used = new Set(GROUPS.flatMap(g => g[1])); VIEWS.forEach((v,i) => { if (!used.has(i)) GROUPS[3][1].push(i); }); }
-const SUBNAME = {'risk-cycle':'상담주기별 비율', 'trend-score':'종합 건강 점수', 'trend-sbp':'수축기 혈압', 'trend-dbp':'이완기 혈압', 'trend-fbs':'공복 혈당', 'trend-pbs':'식후 혈당', 'trend-ldl':'LDL', 'trend-tg':'중성지방(TG)'};
+const SUBNAME = {'schedule':'달력', 'overdue':'상담 지연자','risk-cycle':'상담주기별 비율', 'trend-score':'종합 건강 점수', 'trend-sbp':'수축기 혈압', 'trend-dbp':'이완기 혈압', 'trend-fbs':'공복 혈당', 'trend-pbs':'식후 혈당', 'trend-ldl':'LDL', 'trend-tg':'중성지방(TG)'};
 const GROUP_ICON = ['dashboard', 'table', 'calendar', 'chart', 'line'];
 const LAST_IN_GROUP = {};
 const groupOf = i => Math.max(0, GROUPS.findIndex(g => g[1].includes(i)));
