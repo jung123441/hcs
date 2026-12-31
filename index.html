@@ -155,6 +155,32 @@ body.pdrag{user-select:none;cursor:col-resize}body.pdrag #peek{transition:none}
 .pl-b{flex:1;min-height:0;overflow:auto;padding:0 24px}
 .pl-b .nt td{cursor:pointer}
 .pl-c{padding:8px 32px 0}
+.td{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:28px;padding-top:6px}
+.td-h{font-size:26px;font-weight:700;margin:4px 0 4px}.td-sub{color:var(--text2);margin:0 0 14px;font-size:14px}
+.td-seg{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}.td-seg .sp{flex:1}
+.td-seg button{border:1px solid var(--line);background:#fff;border-radius:16px;padding:5px 12px;font-size:13px}.td-seg button.on{background:var(--text);color:#fff;border-color:var(--text)}
+.td-chk{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--text2);cursor:pointer}
+.td-r{display:grid;grid-template-columns:86px minmax(150px,1.3fr) minmax(120px,1fr) 84px 84px minmax(70px,.8fr) 80px;gap:10px;align-items:center;padding:9px 6px;border-top:1px solid var(--line);cursor:pointer}
+.td-r:hover{background:rgba(55,53,47,.03)}.td-hd{font-size:12px;color:var(--text3);border-top:0;padding:2px 6px 6px;cursor:default}.td-hd:hover{background:none}
+.td-st{font-size:12px;font-weight:600;color:var(--text2)}.td-st.od{color:#d44c47}
+.td-nm b{font-size:14.5px}.td-nm .a{color:var(--text3);font-size:12px;margin-left:4px}.td-r .c{color:var(--text2);font-size:12px;margin-top:2px}
+.td-att{display:inline-block;margin-left:6px;font-size:11px;padding:1px 6px;border-radius:4px;background:#dbeddb;color:#1c3829;vertical-align:1px}
+.td-ls{font-size:12.5px;color:var(--text2)}.td-ls b{color:var(--text);font-weight:500}
+.td-v{font-size:13px}.td-v small{color:var(--text3);font-size:11px;margin-left:2px}.td-v .hi{color:#d44c47;font-weight:600}
+.td-go{border:1px solid var(--line);background:#fff;border-radius:6px;padding:5px 0;font-size:12.5px}.td-go:hover{background:var(--hover)}
+.td-empty{color:var(--text3);padding:24px 6px;border-top:1px solid var(--line)}
+.td-card{border:1px solid var(--line);border-radius:10px;padding:13px 15px;margin-bottom:12px}
+.td-card .k{font-size:12px;color:var(--text2);font-weight:600}.td-card .n{font-size:22px;font-weight:700;margin:2px 0}.td-card .s,.td-card .c{font-size:12px;color:var(--text3)}
+.td-card .fr{display:flex;gap:6px;align-items:center;margin-top:8px}.td-card .fr input{flex:1;min-width:0;padding:4px 6px;border:1px solid var(--line);border-radius:6px;font-size:12.5px}
+.td-card .fr button{border:1px solid var(--line);background:#fff;border-radius:6px;padding:5px 10px;font-size:12.5px}.td-card .fr .pri{background:#2383e2;border-color:#2383e2;color:#fff}
+.td-drop{display:block;margin-top:10px;border:1.5px dashed var(--line);border-radius:8px;padding:14px 10px;text-align:center;font-size:12.5px;color:var(--text2);cursor:pointer;line-height:1.5}.td-drop:hover,.td-drop.ov{border-color:#2383e2;background:rgba(35,131,226,.05)}
+.td-paste{margin-top:8px;font-size:12.5px}.td-paste summary{cursor:pointer;color:var(--text2)}.td-paste textarea{width:100%;height:80px;margin-top:6px;border:1px solid var(--line);border-radius:6px;padding:6px;font:inherit;font-size:12px;resize:vertical}
+.td-pend{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
+.td-pf{position:relative;padding:6px 22px 8px 0;border-bottom:1px solid var(--line)}.td-pf .fn{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.td-pf .fr{margin-top:4px}.td-pf .err{color:#d44c47;font-size:12px}
+.td-pf .x{position:absolute;right:0;top:4px;border:0;background:none;color:var(--text3);font-size:12px}
+.td-msg{margin-top:8px;font-size:12px;color:#9f6b00;line-height:1.5}
+@media (max-width:900px){.td{grid-template-columns:1fr}.td-side{order:-1}.td-hd{display:none}
+  .td-r{grid-template-columns:1fr auto;gap:3px 10px}.td-r .td-st{grid-column:1/-1}.td-r .td-ls,.td-r .td-v,.td-r .td-tk{grid-column:1/2}.td-go{grid-column:2;grid-row:2/6;align-self:start;padding:5px 10px}}
 #xd{position:fixed;inset:0;z-index:46;background:rgba(15,15,15,.35);display:flex;align-items:flex-start;justify-content:center;padding:12vh 16px 16px}
 #xd[hidden]{display:none}
 .xd-p{background:#fff;border-radius:12px;width:min(440px,100%);padding:20px 22px;box-shadow:rgba(15,15,15,.05) 0 0 0 1px,rgba(15,15,15,.1) 0 3px 6px,rgba(15,15,15,.2) 0 9px 24px}
@@ -244,7 +270,7 @@ const FIELDS = [
 ];
 const KEY = {}, TYPE = {}, OPT = {}, OPTORDER = {};
 for (const [k,n,t] of FIELDS){ KEY[n] = k; TYPE[n] = t; if (OPTS[k]) { OPT[n] = {}; OPTORDER[n] = OPTS[k].map(o => o[0]); OPTS[k].forEach(o => OPT[n][o[0]] = o[1]); } }
-Object.assign(TYPE, {'지연 일수':'number','차기 상담예정일(달력용) 1':'formula','상담일자(날짜)':'formula','대상자 최신 상담(차트용)':'formula'});
+Object.assign(TYPE, {'지연 일수':'number','마지막 출역':'formula','차기 상담예정일(달력용) 1':'formula','상담일자(날짜)':'formula','대상자 최신 상담(차트용)':'formula'});
 const LONG = ['상담 내용(증상/호소)','조치 사항/진행 경과','비고'];
 
 let RECS = [];
@@ -330,6 +356,7 @@ function computeAll(){
   const t = todayKey(), day = s => Date.UTC(+s.slice(0,4), +s.slice(5,7) - 1, +s.slice(8,10));
   for (const r of RECS){ const nx = str(r['차기 상담예정일 1']);
     r['지연 일수'] = r['대상자 최신 상담(차트용)'] && r['상담주기'] !== '종료' && /^\d{4}-\d{2}-\d{2}$/.test(nx) && nx < t ? Math.round((day(t) - day(nx)) / 864e5) : null; }
+  computeAtt();
 }
 
 /* ---------- 3. 표시 ---------- */
@@ -359,6 +386,7 @@ const byDateDesc = (a,b) => str(b['상담일자']).localeCompare(str(a['상담�
 const byDateAsc = (a,b) => str(a['상담일자']).localeCompare(str(b['상담일자'])) || (a._created - b._created);
 const latestVuln = r => r['상담 구분'] === '취약근로자' && r['상담주기'] !== '종료' && r['대상자 최신 상담(차트용)'];
 const ICON = {
+  today:'<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M5.3 8.2l1.9 1.9 3.6-3.8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   line:'<svg viewBox="0 0 16 16"><path d="M2 12.5l3.5-4 3 2.5L14 4.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 14h12" stroke="currentColor" stroke-width="1.2"/></svg>',
   dashboard:'<svg viewBox="0 0 16 16"><rect x="2" y="2" width="5" height="5" rx="1" fill="none" stroke="currentColor" stroke-width="1.3"/><rect x="9" y="2" width="5" height="5" rx="1" fill="none" stroke="currentColor" stroke-width="1.3"/><rect x="2" y="9" width="5" height="5" rx="1" fill="none" stroke="currentColor" stroke-width="1.3"/><rect x="9" y="9" width="5" height="5" rx="1" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>',
   table:'<svg viewBox="0 0 16 16"><rect x="1.8" y="2.8" width="12.4" height="10.4" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M1.8 6.3h12.4M6 6.3v6.9" stroke="currentColor" stroke-width="1.3"/></svg>',
@@ -371,7 +399,7 @@ const VIEWS = [
   {h:'all', n:'전체 상담 기록', t:'table', cols:FULL_COLS, sort:byDateDesc},
   {h:'overdue', n:'상담 지연자', t:'table', filter: r => r['지연 일수'] != null, group:'협력사명',
     sort:(a,b) => (b['지연 일수'] - a['지연 일수']) || str(a['ID Code']).localeCompare(str(b['ID Code']), 'ko'),
-    cols:W('ID Code~150|지연 일수~90|차기 상담예정일 1~123|상담일자~110|상담주기~110|공종~90|상담 구분~110|취약근로자 분류~260|특검 유소견~120|수축기~70|이완기~70|공복~70|식후~70|의료 기관 연계~140|조치 사항/진행 경과~260')},
+    cols:W('ID Code~150|지연 일수~90|마지막 출역~110|차기 상담예정일 1~123|상담일자~110|상담주기~110|공종~90|상담 구분~110|취약근로자 분류~260|특검 유소견~120|수축기~70|이완기~70|공복~70|식후~70|의료 기관 연계~140|조치 사항/진행 경과~260')},
   {h:'schedule', n:'차기 상담 일정', t:'calendar', by:'차기 상담예정일 1', props:['ID Code','성명','상담주기','협력사명','공종','의료 기관 연계','복약 확인','생체수치 판정']},
   {h:'risk-grade', n:'위험군 등급별 현황', t:'chart', chart:{type:'donut', group:'위험군 등급(차트용)', sortAsc:true, theme:'colorful', unit:'건', mainSort:'y-desc'}},
   {h:'by-company', n:'협력사별 관리 현황', t:'table', filter:latestVuln, sort:byDateDesc, group:'협력사명',
@@ -392,7 +420,8 @@ const VIEWS = [
   {h:'risk-cycle', n:'위험군 등급별 현황', t:'chart', chart:{type:'donut', group:'상담주기', theme:'colorful', unit:'건'}},
   {h:'tk', n:'특검 유소견자 관리', t:'table', filter: r => (r['특검 유소견']||[]).length > 0,
     sort:(a,b) => { const o = OPTORDER['특검 유소견']; const ix = r => Math.min(...r['특검 유소견'].map(x => o.indexOf(x) < 0 ? 99 : o.indexOf(x))); return (ix(b) - ix(a)) || byDateDesc(a,b); },
-    cols:W('특검 관리 표시|ID Code~133|상담일자|협력사명~107|생년월일|만 나이|공종|상담 구분|취약근로자 분류~200|특검 유소견|수축기|이완기|맥박|공복|식후|복부지방률(인바디)~115|하티브|유비오맥파~124|상담 내용(증상/호소)~200|조치 사항/진행 경과~200|상담주기|생체수치 판정~138|차기 상담예정일 1~123|의료 기관 연계|의료 기관 연계 사유~165|비고|복약 확인~182|HDL|LDL|T-chol.|TG|원본 건강상담일지~200|점수 경고~182|점수 기준 유형~185|점수 요약~200|종합 점수(100)~145|혈압 점수(100)~125|혈당 점수(100)~127|혈관 점수(100)~130|특검 최신 관리대상~176')}
+    cols:W('특검 관리 표시|ID Code~133|상담일자|협력사명~107|생년월일|만 나이|공종|상담 구분|취약근로자 분류~200|특검 유소견|수축기|이완기|맥박|공복|식후|복부지방률(인바디)~115|하티브|유비오맥파~124|상담 내용(증상/호소)~200|조치 사항/진행 경과~200|상담주기|생체수치 판정~138|차기 상담예정일 1~123|의료 기관 연계|의료 기관 연계 사유~165|비고|복약 확인~182|HDL|LDL|T-chol.|TG|원본 건강상담일지~200|점수 경고~182|점수 기준 유형~185|점수 요약~200|종합 점수(100)~145|혈압 점수(100)~125|혈당 점수(100)~127|혈관 점수(100)~130|특검 최신 관리대상~176')},
+  {h:'today', n:'오늘 상담', t:'today'}
 ];
 
 /* ---------- 5. 차트 색 ---------- */
@@ -418,15 +447,16 @@ const todayKey = () => { const t = new Date(); return `${t.getFullYear()}-${pad2
 /* ---------- 7. 탭 ---------- */
 /* 탭은 5개 묶음. 묶음 안에 화면이 여러 개면 아래 줄에 하위 탭 */
 const GROUPS = [
+  ['오늘', ['today']],
   ['대시보드', ['dashboard']],
   ['상담 기록', ['all', 'person', 'tk']],
   ['일정', ['schedule', 'overdue']],
   ['현황', ['risk-grade', 'risk-cycle', 'by-company', 'by-factor', 'by-cycle']],
   ['추이', ['trend-score', 'trend-sbp', 'trend-dbp', 'trend-fbs', 'trend-pbs', 'trend-ldl', 'trend-tg']]
 ].map(([n, hs]) => [n, hs.map(h => VIEWS.findIndex(v => v.h === h)).filter(i => i >= 0)]);
-{ const used = new Set(GROUPS.flatMap(g => g[1])); VIEWS.forEach((v,i) => { if (!used.has(i)) GROUPS[3][1].push(i); }); }
+{ const used = new Set(GROUPS.flatMap(g => g[1])); VIEWS.forEach((v,i) => { if (!used.has(i)) GROUPS.find(g => g[0] === '현황')[1].push(i); }); }
 const SUBNAME = {'schedule':'달력', 'overdue':'상담 지연자','risk-cycle':'상담주기별 비율', 'trend-score':'종합 건강 점수', 'trend-sbp':'수축기 혈압', 'trend-dbp':'이완기 혈압', 'trend-fbs':'공복 혈당', 'trend-pbs':'식후 혈당', 'trend-ldl':'LDL', 'trend-tg':'중성지방(TG)'};
-const GROUP_ICON = ['dashboard', 'table', 'calendar', 'chart', 'line'];
+const GROUP_ICON = ['today', 'dashboard','table', 'calendar', 'chart', 'line'];
 const LAST_IN_GROUP = {};
 const groupOf = i => Math.max(0, GROUPS.findIndex(g => g[1].includes(i)));
 function renderTabs(){
@@ -1051,7 +1081,7 @@ function render(){
   hideTip(); const v = VIEWS[CUR]; document.title = `N49-HCS | ${v.n}`;
   if (!LOADED) return;
   if (v.t === 'table') renderTable(v); else if (v.t === 'board') renderBoard(v); else if (v.t === 'calendar') renderCalendar(v);
-  else if (v.t === 'chart') renderChartView(v); else renderDashboard();
+  else if (v.t === 'chart') renderChartView(v); else if (v.t === 'today') renderToday(); else renderDashboard();
   $('#foot').textContent = `상담 기록 ${RECS.length}건 · 근로자 ${new Set(RECS.map(r => r['ID Code']).filter(Boolean)).size}명.`;
 }
 $('#search').onclick = () => { $('#search').classList.add('open'); $('#q').focus(); };
@@ -1084,6 +1114,198 @@ function subscribe(){
     render();
     if (PEEK && PEEK.mode === 'view') drawPeek();
   }, err => { $('#status').textContent = '불러오기 오류'; $('#view').innerHTML = `<div class="msg err">기록을 불러오지 못했습니다: ${esc(err && (err.code || err.message) || err)}</div>`; });
+  if (ATT_UNSUB) ATT_UNSUB();
+  ATT_UNSUB = onSnapshot(collection(fs, 'attendance'), snap => {
+    ATT_REMOTE = {}; snap.docs.forEach(d => { ATT_REMOTE[d.id] = d.data(); }); ATT_ERR = null; mergeAtt();
+    if (LOADED) { computeAtt(); if (['today','overdue'].includes(VIEWS[CUR].h)) render(); }
+  }, err => { ATT_ERR = err && (err.code || err.message) || String(err); if (LOADED && VIEWS[CUR].h === 'today') render(); });
+}
+
+/* ---------- 출역 명단 (attendance/{YYYY-MM-DD} = { byCo: {협력사: [이름…]}, files: [파일명…], updated }) ---------- */
+let ATT = {}, ATT_REMOTE = {}, ATT_LOCAL = {}, ATT_ERR = null, ATT_UNSUB = null, ATT_PENDING = [], ATT_MSG = '';
+let TODAY_MODE = 'due', TODAY_ONLY = true, TODAY_DATE = null;
+function mergeAtt(){
+  ATT = {};
+  for (const src of [ATT_REMOTE, ATT_LOCAL]) for (const [d, v] of Object.entries(src)) {
+    const t = ATT[d] || (ATT[d] = { byCo: {}, files: [] });
+    Object.assign(t.byCo, v.byCo || {}); t.files = [...new Set([...(t.files || []), ...(v.files || [])])];
+  }
+}
+const normCo = s => str(s).replace(/\s|\(주\)|㈜|주식회사/g, '');
+function knownCos(){ return [...new Set([...(OPTORDER['협력사명'] || []), ...RECS.map(r => r['협력사명']).filter(Boolean)])]; }
+function matchCo(c){
+  const n = normCo(c); if (!n) return '';
+  const opts = knownCos();
+  return opts.find(o => normCo(o) === n) || opts.find(o => { const m = normCo(o); return m.startsWith(n) || n.startsWith(m); }) || c.trim();
+}
+function coList(day, co){
+  const n = normCo(co);
+  for (const [k, v] of Object.entries(day.byCo || {})) { const m = normCo(k); if (m === n || (n && m && (m.startsWith(n) || n.startsWith(m)))) return v; }
+  return null;
+}
+// 그날 출역 여부: 같은 협력사 명단이 있으면 그 명단에서만, 없으면 다른 명단에서 이름으로 찾음
+function attHit(r, d){
+  const day = ATT[d]; if (!day) return false;
+  const nm = str(r['성명']).trim(); if (!nm) return false;
+  const own = coList(day, r['협력사명']);
+  if (own) return own.includes(nm);
+  return Object.values(day.byCo || {}).some(v => (v || []).includes(nm));
+}
+function computeAtt(){
+  const days = Object.keys(ATT).sort().reverse();
+  for (const r of RECS) { r['마지막 출역'] = null; if (!r['대상자 최신 상담(차트용)']) continue; for (const d of days) if (attHit(r, d)) { r['마지막 출역'] = d; break; } }
+}
+/* HWP·HWPX 글자 추출 (명단 이름만 쓰고 파일은 저장하지 않음) */
+let FFLATE = null;
+const getFflate = async () => FFLATE || (FFLATE = await import('https://cdn.jsdelivr.net/npm/fflate@0.8.2/esm/browser.js'));
+const u16 = (b, o) => b[o] | (b[o + 1] << 8), u32 = (b, o) => (b[o] | (b[o + 1] << 8) | (b[o + 2] << 16) | (b[o + 3] << 24)) >>> 0;
+function cfbStreams(b){
+  const ss = 1 << u16(b, 30), mss = 1 << u16(b, 32), firstDir = u32(b, 48), cutoff = u32(b, 56), firstMf = u32(b, 60), nMf = u32(b, 64), firstDifat = u32(b, 68), nDifat = u32(b, 72);
+  const sec = i => b.subarray(512 + i * ss, 512 + (i + 1) * ss);
+  const difat = []; for (let i = 0; i < 109; i++) difat.push(u32(b, 76 + i * 4));
+  let d = firstDifat; for (let k = 0; k < nDifat; k++) { const s = sec(d); for (let i = 0; i < ss / 4 - 1; i++) difat.push(u32(s, i * 4)); d = u32(s, ss - 4); }
+  const fat = []; for (const f of difat) { if (f >= 0xFFFFFFFA) continue; const s = sec(f); for (let i = 0; i < ss / 4; i++) fat.push(u32(s, i * 4)); }
+  const read = (st, size) => { const parts = []; let n = 0; while (st < 0xFFFFFFFA && n <= fat.length) { parts.push(sec(st)); st = fat[st]; n++; } const out = new Uint8Array(parts.reduce((a, p) => a + p.length, 0)); let o = 0; for (const p of parts) { out.set(p, o); o += p.length; } return size == null ? out : out.subarray(0, size); };
+  const dirb = read(firstDir), entries = [];
+  for (let i = 0; i < dirb.length / 128; i++) { const e = dirb.subarray(i * 128, (i + 1) * 128), nl = u16(e, 64); entries.push([new TextDecoder('utf-16le').decode(e.subarray(0, Math.max(nl - 2, 0))), e[66], u32(e, 116), u32(e, 120)]); }
+  const root = entries[0], mini = read(root[2], root[3]), minifat = [];
+  if (nMf) { const m = read(firstMf); for (let i = 0; i < m.length / 4; i++) minifat.push(u32(m, i * 4)); }
+  const readMini = (st, size) => { const out = new Uint8Array(size); let o = 0, n = 0; while (st < 0xFFFFFFFA && n <= minifat.length && o < size) { const p = mini.subarray(st * mss, (st + 1) * mss).subarray(0, size - o); out.set(p, o); o += p.length; st = minifat[st]; n++; } return out; };
+  const res = {}; for (const [name, typ, start, size] of entries) { if (typ !== 2 || name in res) continue; res[name] = size < cutoff ? readMini(start, size) : read(start, size); }
+  return res;
+}
+async function hwpText(buf){
+  const b = new Uint8Array(buf), { inflateSync } = await getFflate();
+  const st = cfbStreams(b), compressed = u32(st.FileHeader, 36) & 1, lines = [];
+  for (const k of Object.keys(st).filter(k => /^Section\d+$/.test(k)).sort((a, c) => a.slice(7) - c.slice(7))) {
+    const d = compressed ? inflateSync(st[k]) : st[k]; let p = 0;
+    while (p + 4 <= d.length) {
+      const h = u32(d, p); p += 4; const tag = h & 0x3FF; let size = (h >>> 20) & 0xFFF;
+      if (size === 0xFFF) { size = u32(d, p); p += 4; }
+      if (tag === 67) { let s = ''; for (let i = p; i + 1 < p + size; ) { const c = u16(d, i); if (c < 32) { if (c === 10 || c === 13) { s += '\n'; i += 2; } else if (c === 9) { s += '\t'; i += 16; } else if ([0,24,25,26,27,28,29,30,31].includes(c)) i += 2; else i += 16; } else { s += String.fromCharCode(c); i += 2; } } lines.push(s); }
+      p += size;
+    }
+  }
+  return lines.join('\n');
+}
+async function hwpxText(buf){
+  const { unzipSync, strFromU8 } = await getFflate(), z = unzipSync(new Uint8Array(buf)), out = [];
+  for (const n of Object.keys(z).filter(n => /^Contents\/section\d+\.xml$/.test(n)).sort()) {
+    const x = strFromU8(z[n]);
+    for (const para of x.match(/<hp:p[ >][\s\S]*?<\/hp:p>/g) || []) { const t = (para.match(/<hp:t>([^<]*)<\/hp:t>/g) || []).map(s => s.replace(/<\/?hp:t>/g, '')).join(''); if (t) out.push(t); }
+  }
+  return out.join('\n');
+}
+const NAME_STOP = /검사|판정|성명|직명|여부|유무|정도|시간|적합|양호|관련|서식|휴대품|사항|전달|지시|대상자|음주|질병|피로|수면|관리자|근로자|출력|인원|협력사|서명|직종|팀장|팀원/;
+function namesFrom(text){ return [...new Set(text.split(/[\s,·/()]+/).map(s => s.trim()).filter(s => /^[가-힣]{2,8}$/.test(s) && !NAME_STOP.test(s)))]; }
+function guessFromName(fn){
+  const m = fn.match(/적합성검사\(([^)]+)\)/) || fn.match(/적합성검사_([^_.]+)\./) || fn.match(/^\d{6}_?([^_.(]+)/);
+  const co = m ? matchCo(m[1]) : '';
+  const t = todayKey(), cy = +t.slice(0, 4), cm = +t.slice(5, 7);
+  const ymd = (y, mo, dd) => (mo >= 1 && mo <= 12 && dd >= 1 && dd <= 31) ? `${y}-${pad2(mo)}-${pad2(dd)}` : '';
+  const yr = mo => mo > cm + 1 ? cy - 1 : cy;
+  let d = '', x;
+  if ((x = fn.match(/(?:^|\D)(2\d)(\d{2})(\d{2})(?=\D|$)/))) d = ymd(2000 + +x[1], +x[2], +x[3]);
+  if (!d && (x = fn.match(/_(\d{1,2})\.(\d{1,2})/))) d = ymd(yr(+x[1]), +x[1], +x[2]);
+  if (!d && (x = fn.match(/\)(\d{2})(\d{2})\(/))) d = ymd(yr(+x[1]), +x[1], +x[2]);
+  return { co, date: d || t };
+}
+async function addAttFiles(files){
+  ATT_MSG = '파일 읽는 중…'; render();
+  for (const f of files) {
+    try {
+      const buf = await f.arrayBuffer(), text = /\.hwpx$/i.test(f.name) ? await hwpxText(buf) : await hwpText(buf);
+      const g = guessFromName(f.name); ATT_PENDING.push({ file: f.name, co: g.co, date: g.date, names: namesFrom(text) });
+    } catch (e) { ATT_PENDING.push({ file: f.name, co: '', date: todayKey(), names: [], err: '읽지 못함 (' + (e && e.message || e) + ')' }); }
+  }
+  ATT_MSG = ''; render();
+}
+async function saveAtt(){
+  const ok = ATT_PENDING.filter(p => p.names.length && p.co && /^\d{4}-\d{2}-\d{2}$/.test(p.date));
+  if (!ok.length) { ATT_MSG = '협력사·날짜를 확인하세요'; return render(); }
+  const byDate = {}; ok.forEach(p => (byDate[p.date] = byDate[p.date] || []).push(p));
+  let fail = null;
+  for (const [d, ps] of Object.entries(byDate)) {
+    const cur = ATT_REMOTE[d] || { byCo: {}, files: [] }, byCo = { ...(cur.byCo || {}) }, files = [...(cur.files || [])];
+    ps.forEach(p => { const key = Object.keys(byCo).find(k => normCo(k) === normCo(p.co)) || p.co; byCo[key] = p.names; if (!files.includes(p.file)) files.push(p.file); });
+    try { await setDoc(doc(fs, 'attendance', d), { byCo, files, updated: Date.now() }); delete ATT_LOCAL[d]; }
+    catch (e) { fail = e && (e.code || e.message) || String(e); ATT_LOCAL[d] = { byCo, files }; }
+  }
+  ATT_PENDING = []; TODAY_DATE = Object.keys(byDate).sort().pop();
+  ATT_MSG = fail ? '저장소에 저장하지 못해 이 화면에서만 임시로 반영했습니다 (새로고침하면 사라짐). Firebase 규칙에 attendance 추가 필요' : '저장했습니다';
+  mergeAtt(); computeAtt(); render();
+}
+function openPrefilled(id){
+  const r = RECS.find(x => x._id === id); if (!r) return;
+  const d = blankDraft();
+  for (const n of ['성명','생년월일','협력사명','공종','상담 구분','취약근로자 분류','특검 유소견','복약 확인','상담주기']) if (n in d && r[n] != null) d[n] = Array.isArray(r[n]) ? r[n].slice() : r[n];
+  const a = ageOf(d['생년월일'], d['상담일자']); if (a != null) d['만 나이'] = a;
+  PEEK = { mode: 'new', draft: d }; drawPeek(); saveHot();
+}
+function renderToday(){
+  const t = todayKey(), date = TODAY_DATE || t, dt = s => Date.UTC(+s.slice(0,4), +s.slice(5,7) - 1, +s.slice(8,10));
+  const t7 = new Date(dt(t) + 7 * 864e5).toISOString().slice(0, 10), diff = s => Math.round((dt(t) - dt(s)) / 864e5);
+  const base = RECS.filter(r => r['대상자 최신 상담(차트용)'] && r['상담주기'] !== '종료' && /^\d{4}-\d{2}-\d{2}$/.test(str(r['차기 상담예정일 1'])) && r['차기 상담예정일 1'] <= t7 && qmatch(r));
+  const day = ATT[date], hasAtt = !!(day && Object.keys(day.byCo || {}).length), only = TODAY_ONLY && hasAtt;
+  const hit = r => hasAtt && attHit(r, date);
+  const due = base.filter(r => r['차기 상담예정일 1'] <= t), week = base.filter(r => r['차기 상담예정일 1'] > t);
+  const cnt = a => only ? a.filter(hit).length : a.length;
+  let rs = (TODAY_MODE === 'due' ? due : week).filter(r => !only || hit(r));
+  rs.sort((a, b) => (hit(b) - hit(a)) || (TODAY_MODE === 'due' ? diff(b['차기 상담예정일 1']) - diff(a['차기 상담예정일 1']) : str(a['차기 상담예정일 1']).localeCompare(str(b['차기 상담예정일 1']))));
+  const md = s => s ? `${+s.slice(5,7)}/${+s.slice(8,10)}` : '';
+  const ym = t.slice(0, 7), mon = RECS.filter(r => str(r['상담일자']).startsWith(ym));
+  const active = RECS.filter(r => r['대상자 최신 상담(차트용)'] && r['상담주기'] !== '종료').length;
+  const dn = ['일','월','화','수','목','금','토'][new Date(t + 'T00:00:00').getDay()];
+  const rowH = r => {
+    const d = diff(r['차기 상담예정일 1']), st = d > 0 ? `<span class="td-st od">${d}일 지남</span>` : d === 0 ? '<span class="td-st od">오늘</span>' : `<span class="td-st">${-d}일 뒤 · ${md(r['차기 상담예정일 1'])}</span>`;
+    const sb = r['수축기'], db = r['이완기'], fb = r['공복'], pb = r['식후'];
+    const bp = sb ? `<span class="${(sb >= 140 || db >= 90) ? 'hi' : ''}">${sb}/${db ?? ''}</span>` : '-';
+    const bs = fb ? `<span class="${fb >= 126 ? 'hi' : ''}">${fb}</span><small>공복</small>` : pb ? `<span class="${pb >= 200 ? 'hi' : ''}">${pb}</span><small>식후</small>` : '-';
+    const la = r['마지막 출역'];
+    return `<div class="td-r" data-open="${esc(r._id)}">${st}<div class="td-nm"><b>${esc(r['성명'] || '')}</b><span class="a">${r['만 나이'] != null ? esc(r['만 나이']) + '세 · ' : ''}${esc(r['생년월일'] || '')}</span>${hit(r) ? '<span class="td-att">출역</span>' : ''}<div class="c">${esc(r['협력사명'] || '')} · ${esc(r['공종'] || '')}</div></div>
+      <div class="td-ls"><b>${md(r['상담일자'])}</b> · ${esc(r['상담주기'] || '')}${la && !hit(r) ? `<div class="c">마지막 출역 ${md(la)}</div>` : ''}</div><div class="td-v">${bp}</div><div class="td-v">${bs}</div>
+      <div class="td-tk">${(r['특검 유소견'] || []).map(x => pill('특검 유소견', x)).join('')}</div><button class="td-go" data-new="${esc(r._id)}">기록하기</button></div>`;
+  };
+  const dayCos = hasAtt ? Object.entries(day.byCo).map(([k, v]) => `${esc(k)} ${v.length}`).join(' · ') : '없음';
+  const pend = ATT_PENDING.map((p, i) => `<div class="td-pf"><div class="fn" title="${esc(p.file)}">${esc(p.file)}</div>${p.err ? `<div class="err">${esc(p.err)}</div>` : `<div class="fr"><input list="tdCos" data-pi="${i}" data-pk="co" value="${esc(p.co)}" placeholder="협력사"><input type="date" data-pi="${i}" data-pk="date" value="${esc(p.date)}"></div><div class="c">이름 ${p.names.length}개 인식 · 관리 대상 ${base.length ? RECS.filter(r => r['대상자 최신 상담(차트용)'] && p.names.includes(str(r['성명']).trim())).length : 0}명 일치</div>`}<button class="x" data-pdel="${i}" title="빼기">✕</button></div>`).join('');
+  $('#view').innerHTML = `<div class="td">
+    <div class="td-main">
+      <h2 class="td-h">${only ? `${date === t ? '오늘' : md(date)} 출역자 중 상담할 사람 ${cnt(due)}명` : `오늘 상담할 사람 ${due.length}명`}</h2>
+      <p class="td-sub">${+t.slice(5,7)}월 ${+t.slice(8,10)}일(${dn}) · 예정일이 지난 사람 ${due.filter(r => r['차기 상담예정일 1'] < t).length}명 · 7일 안 예정 ${week.length}명${hasAtt ? ` · 출역 명단 ${md(date)}` : ' · 출역 명단 없음'}</p>
+      <div class="td-seg"><button data-tm="due" class="${TODAY_MODE === 'due' ? 'on' : ''}">예정일 오늘까지 ${cnt(due)}</button><button data-tm="week" class="${TODAY_MODE === 'week' ? 'on' : ''}">7일 안 ${cnt(week)}</button><span class="sp"></span>
+        <label class="td-chk"><input type="checkbox" id="tdOnly"${TODAY_ONLY ? ' checked' : ''}${hasAtt ? '' : ' disabled'}>출역자만</label></div>
+      <div class="td-r td-hd"><span>상태</span><span>근로자</span><span>최근 상담 · 주기</span><span>혈압</span><span>혈당</span><span>특검</span><span></span></div>
+      ${rs.length ? rs.map(rowH).join('') : '<div class="td-empty">해당하는 사람이 없습니다.</div>'}
+    </div>
+    <div class="td-side">
+      <div class="td-card"><div class="k">${+ym.slice(5)}월 상담</div><div class="n">${mon.length}건</div></div>
+      <div class="td-card"><div class="k">${+ym.slice(5)}월 병원 연계</div><div class="n">${mon.filter(r => (r['의료 기관 연계'] || []).includes('병원 연계')).length}건</div></div>
+      <div class="td-card"><div class="k">관리 중인 근로자</div><div class="n">${active}명</div><div class="s">상담주기 「종료」 제외</div></div>
+      <div class="td-card td-att-p"><div class="k">출역 명단</div>
+        <div class="fr"><input type="date" id="tdDate" value="${esc(date)}"><span class="c">${dayCos}</span></div>
+        <label class="td-drop" id="tdDrop"><input type="file" id="tdFile" accept=".hwp,.hwpx" multiple hidden>적합성검사 HWP·HWPX 파일을 끌어다 놓거나 눌러서 고르기<br><span class="c">여러 파일 한 번에 가능 · 파일 이름에서 협력사·날짜를 읽음</span></label>
+        <details class="td-paste"><summary>붙여넣기로 넣기</summary><textarea id="tdTxt" placeholder="명단의 이름을 붙여넣기"></textarea><div class="fr"><input list="tdCos" id="tdTxtCo" placeholder="협력사"><button id="tdTxtAdd">추가</button></div></details>
+        ${pend ? `<div class="td-pend">${pend}<div class="fr"><button id="tdCancel">취소</button><button class="pri" id="tdSave">저장</button></div></div>` : ''}
+        ${ATT_MSG ? `<div class="td-msg">${esc(ATT_MSG)}</div>` : ''}${ATT_ERR && !ATT_MSG ? `<div class="td-msg">저장소 규칙이 없어 명단을 저장할 수 없습니다 (${esc(ATT_ERR)}). Firebase 규칙에 attendance 추가 필요</div>` : ''}
+        <datalist id="tdCos">${knownCos().map(c => `<option value="${esc(c)}">`).join('')}</datalist>
+      </div>
+    </div></div>`;
+  const V = $('#view');
+  V.querySelectorAll('[data-tm]').forEach(b => b.onclick = () => { TODAY_MODE = b.dataset.tm; render(); });
+  const on = $('#tdOnly'); if (on) on.onchange = () => { TODAY_ONLY = on.checked; render(); };
+  $('#tdDate').onchange = e => { TODAY_DATE = e.target.value || null; render(); };
+  V.querySelectorAll('[data-new]').forEach(b => b.onclick = e => { e.stopPropagation(); openPrefilled(b.dataset.new); });
+  V.querySelectorAll('[data-open]').forEach(el => el.onclick = () => openPeek(el.dataset.open));
+  const drop = $('#tdDrop'), fi = $('#tdFile');
+  fi.onchange = () => { const fl = [...fi.files]; fi.value = ''; if (fl.length) addAttFiles(fl); };
+  drop.ondragover = e => { e.preventDefault(); drop.classList.add('ov'); };
+  drop.ondragleave = () => drop.classList.remove('ov');
+  drop.ondrop = e => { e.preventDefault(); drop.classList.remove('ov'); const fl = [...e.dataTransfer.files].filter(f => /\.hwpx?$/i.test(f.name)); if (fl.length) addAttFiles(fl); else { ATT_MSG = 'HWP·HWPX 파일만 넣을 수 있습니다'; render(); } };
+  $('#tdTxtAdd').onclick = () => { const names = namesFrom($('#tdTxt').value), co = matchCo($('#tdTxtCo').value); if (!names.length) return; ATT_PENDING.push({ file: '붙여넣기', co, date, names }); render(); };
+  V.querySelectorAll('[data-pi]').forEach(inp => inp.onchange = () => { const p = ATT_PENDING[+inp.dataset.pi]; p[inp.dataset.pk] = inp.dataset.pk === 'co' ? matchCo(inp.value) : inp.value; });
+  V.querySelectorAll('[data-pdel]').forEach(b => b.onclick = () => { ATT_PENDING.splice(+b.dataset.pdel, 1); render(); });
+  const sv = $('#tdSave'); if (sv) sv.onclick = () => { sv.disabled = true; sv.textContent = '저장 중…'; saveAtt(); };
+  const cc = $('#tdCancel'); if (cc) cc.onclick = () => { ATT_PENDING = []; ATT_MSG = ''; render(); };
 }
 /* 백업 내려받기 / 가져오기 */
 $('#bkDown').onclick = () => {
@@ -1170,6 +1392,7 @@ restore();
 renderTabs(); render();
 onAuthStateChanged(fbAuth, user => {
   if (UNSUB) { UNSUB(); UNSUB = null; }
+  if (ATT_UNSUB) { ATT_UNSUB(); ATT_UNSUB = null; }
   closePeek();
   if (user) subscribe(); else showLogin();
 });
