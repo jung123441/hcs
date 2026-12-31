@@ -1226,13 +1226,17 @@ async function saveAtt(){
   const byDate = {}; ok.forEach(p => (byDate[p.date] = byDate[p.date] || []).push(p));
   let fail = null;
   for (const [d, ps] of Object.entries(byDate)) {
-    const cur = ATT_REMOTE[d] || { byCo: {}, files: [] }, byCo = { ...(cur.byCo || {}) }, files = [...(cur.files || [])];
+    // 같은 날 이미 넣어 둔 다른 협력사 명단(저장소 + 임시 반영분)은 그대로 두고 이번 협력사만 바꿈
+    const cur = ATT[d] || { byCo: {}, files: [] }, byCo = { ...(cur.byCo || {}) }, files = [...(cur.files || [])];
     ps.forEach(p => { const key = Object.keys(byCo).find(k => normCo(k) === normCo(p.co)) || p.co; byCo[key] = p.names; if (!files.includes(p.file)) files.push(p.file); });
     try { await setDoc(doc(fs, 'attendance', d), { byCo, files, updated: Date.now() }); delete ATT_LOCAL[d]; }
     catch (e) { fail = e && (e.code || e.message) || String(e); ATT_LOCAL[d] = { byCo, files }; }
   }
-  ATT_PENDING = []; TODAY_DATE = Object.keys(byDate).sort().pop();
-  ATT_MSG = fail ? '저장소에 저장하지 못해 이 화면에서만 임시로 반영했습니다 (새로고침하면 사라짐). Firebase 규칙에 attendance 추가 필요' : '저장했습니다';
+  ATT_PENDING = [];
+  const ds = Object.keys(byDate).sort(), shown = TODAY_DATE || todayKey();
+  if (!ds.includes(shown)) TODAY_DATE = ds.length === 1 && !ATT[shown] ? ds[0] : TODAY_DATE;
+  const what = ds.map(d => `${+d.slice(5,7)}/${+d.slice(8,10)} ${byDate[d].map(p => p.co).join('·')}`).join(', ');
+  ATT_MSG = fail ? `${what} 명단을 이 화면에만 임시로 반영했습니다 (새로고침하면 사라짐). 저장하려면 Firebase 규칙에 attendance 추가 필요` : `${what} 명단을 저장했습니다`;
   mergeAtt(); computeAtt(); render();
 }
 function openPrefilled(id){
