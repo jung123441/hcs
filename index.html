@@ -145,15 +145,17 @@ body.pdrag{user-select:none;cursor:col-resize}body.pdrag #peek{transition:none}
 [data-pick]{cursor:pointer}
 #pl{position:fixed;inset:0;z-index:44;background:rgba(15,15,15,.35);display:flex;align-items:center;justify-content:center;padding:24px}
 #pl[hidden]{display:none}
-.pl-p{background:#fff;border-radius:10px;width:min(1040px,100%);max-height:100%;display:flex;flex-direction:column;box-shadow:0 8px 30px rgba(15,15,15,.25);overflow:hidden}
-.pl-h{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid #ededeb;font-size:15px}.pl-h .sp{flex:1}.pl-n{color:var(--text2);font-size:13px}
-.pl-h button{padding:4px 9px;border-radius:6px;color:var(--text2)}.pl-h button:hover{background:var(--hover)}
-.pl-b{overflow:auto}
-.pl-b table{width:100%;border-collapse:collapse;font-size:13px}
-.pl-b th{position:sticky;top:0;background:#f7f7f5;text-align:left;font-weight:500;color:var(--text2);padding:7px 10px;white-space:nowrap}
-.pl-b td{padding:7px 10px;border-top:1px solid #f0f0ee;white-space:nowrap}.pl-b td:nth-child(7){white-space:normal;min-width:150px}
-.pl-b tbody tr{cursor:pointer}.pl-b tbody tr:hover{background:var(--hover)}
-@media (max-width:900px){#pl{padding:8px}.pl-b table{font-size:12px}}
+.pl-p{background:#fff;border-radius:12px;width:min(1180px,100%);height:min(760px,100%);display:flex;flex-direction:column;box-shadow:rgba(15,15,15,.05) 0 0 0 1px,rgba(15,15,15,.1) 0 3px 6px,rgba(15,15,15,.2) 0 9px 24px;overflow:hidden;padding:0 0 10px}
+.pl-h{display:flex;align-items:center;gap:8px;padding:18px 24px 6px}.pl-h .sp{flex:1}
+.pl-db{color:var(--text3);font-size:18px}.pl-t{font-size:20px;font-weight:700}
+.pl-h button{width:28px;height:28px;border-radius:6px;color:var(--text3);font-size:15px}.pl-h button:hover{background:var(--hover)}
+.pl-f{display:flex;align-items:center;gap:8px;padding:6px 24px 10px;border-bottom:1px solid var(--line);font-size:13px}
+.pl-chip{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:12px;background:rgba(35,131,226,.07);color:#2383e2;border:1px solid rgba(35,131,226,.35)}
+.pl-n{color:var(--text3)}
+.pl-b{flex:1;min-height:0;overflow:auto;padding:0 24px}
+.pl-b .nt td{cursor:pointer}
+.pl-c{padding:8px 32px 0}
+@media (max-width:900px){#pl{padding:8px}.pl-p{height:100%}.pl-h,.pl-f{padding-left:14px;padding-right:14px}.pl-b{padding:0 8px}}
 #scrim{position:fixed;inset:0;z-index:45;display:none}
 #scrim.on{display:block}
 .foot{color:var(--text3);font-size:12px;margin-top:40px}
@@ -855,6 +857,7 @@ document.addEventListener('keydown', e => {
 });
 /* 차트 수치 → 대상자 목록 창 (상세 창보다 아래 층: 행을 누르면 상세 창이 위에 열리고, 닫으면 목록으로 돌아옴) */
 let PL = null;
+const PL_COLS = W('ID Code~150|협력사명~120|공종~90|상담일자~110|상담 구분~110|취약근로자 분류~240|특검 유소견~120|수축기~70|이완기~70|공복~70|식후~70|상담주기~110|차기 상담예정일 1~130');
 function openPL(title, rows){
   PL = { title, rows: rows.slice().sort((x, y) => str(y['상담일자']).localeCompare(str(x['상담일자'])) || str(x['ID Code']).localeCompare(str(y['ID Code']), 'ko')) };
   let el = document.getElementById('pl');
@@ -863,8 +866,10 @@ function openPL(title, rows){
     el.addEventListener('click', e => { if (e.target === el || e.target.closest('#plx')) return closePL(); const tr = e.target.closest('[data-id]'); if (tr) openPeek(tr.dataset.id); });
   }
   const people = new Set(PL.rows.map(r => r['ID Code'] || r._id)).size;
-  el.innerHTML = `<div class="pl-p"><div class="pl-h"><b>${esc(PL.title)}</b><span class="pl-n">${PL.rows.length}건 · ${people}명</span><span class="sp"></span><button id="plx">닫기 ✕</button></div>
-    <div class="pl-b"><table><thead><tr><th>#</th><th>ID Code</th><th>협력사</th><th>공종</th><th>상담일자</th><th>상담 구분</th><th>취약근로자 분류</th><th>상담주기</th><th>차기 상담예정일</th></tr></thead><tbody>${PL.rows.map((r, i) => `<tr data-id="${esc(r._id)}"><td>${i + 1}</td><td>${esc(r['ID Code'] || '')}</td><td>${esc(r['협력사명'] || '')}</td><td>${esc(r['공종'] || '')}</td><td>${esc(str(r['상담일자']))}</td><td>${esc(r['상담 구분'] || '')}</td><td>${esc((r['취약근로자 분류'] || []).join(', '))}</td><td>${esc(r['상담주기'] || '')}</td><td>${esc(str(r['차기 상담예정일 1']))}</td></tr>`).join('')}</tbody></table></div></div>`;
+  const [wt, ...rest] = PL.title.split(' · '), cond = rest.join(' · ');
+  el.innerHTML = `<div class="pl-p"><div class="pl-h"><span class="pl-db">▦</span><span class="pl-t">${esc(wt)}</span><span class="sp"></span><button id="plx" aria-label="닫기">✕</button></div>
+    <div class="pl-f">${cond ? `<span class="pl-chip">${esc(cond)}</span>` : ''}<span class="pl-n">${people}명</span></div>
+    <div class="pl-b">${tableHTML(PL.rows, PL_COLS)}</div><div class="count pl-c">개수 ${PL.rows.length}</div></div>`;
   el.hidden = false; hideTip();
 }
 function closePL(){ PL = null; const el = document.getElementById('pl'); if (el) el.hidden = true; }
