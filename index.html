@@ -155,6 +155,14 @@ body.pdrag{user-select:none;cursor:col-resize}body.pdrag #peek{transition:none}
 .pl-b{flex:1;min-height:0;overflow:auto;padding:0 24px}
 .pl-b .nt td{cursor:pointer}
 .pl-c{padding:8px 32px 0}
+#xd{position:fixed;inset:0;z-index:46;background:rgba(15,15,15,.35);display:flex;align-items:flex-start;justify-content:center;padding:12vh 16px 16px}
+#xd[hidden]{display:none}
+.xd-p{background:#fff;border-radius:12px;width:min(440px,100%);padding:20px 22px;box-shadow:rgba(15,15,15,.05) 0 0 0 1px,rgba(15,15,15,.1) 0 3px 6px,rgba(15,15,15,.2) 0 9px 24px}
+.xd-p h3{margin:0 0 4px;font-size:17px}.xd-p .hint{margin:0 0 14px}
+.xd-r{display:flex;align-items:center;gap:8px;margin-bottom:10px}.xd-r input{flex:1;padding:5px 8px;border:1px solid var(--line);border-radius:6px}
+.xd-n{font-size:13px;color:var(--text2);margin:6px 0 14px}
+.xd-b{display:flex;gap:8px;justify-content:flex-end}.xd-b button{padding:6px 12px;border-radius:6px;border:1px solid var(--line)}.xd-b .pri{background:#2383e2;color:#fff;border-color:#2383e2}.xd-b button:disabled{opacity:.5}
+.kq{display:block;margin:0 0 14px;padding:10px 12px;border-radius:6px;background:rgba(251,243,219,.9);font-size:13px;line-height:1.5}.kq[hidden]{display:none}.kq button{margin:4px 4px 0 0;padding:3px 9px;border-radius:6px;border:1px solid var(--line);background:#fff;color:var(--text1,#37352f);font-size:12px}.kq button.pri{background:#2383e2;color:#fff;border-color:#2383e2}
 @media (max-width:900px){#pl{padding:8px}.pl-p{height:100%}.pl-h,.pl-f{padding-left:14px;padding-right:14px}.pl-b{padding:0 8px}}
 #scrim{position:fixed;inset:0;z-index:45;display:none}
 #scrim.on{display:block}
@@ -195,7 +203,7 @@ body.pdrag{user-select:none;cursor:col-resize}body.pdrag #peek{transition:none}
 <body>
 <div class="topbar">
   <div class="crumb"><span class="mb">N49</span><span>N49-HCS</span></div>
-  <div class="topright"><span id="status">불러오는 중…</span><span class="acct" id="acct" hidden><button id="bkDown" title="전체 기록을 JSON 파일로 저장">백업 내려받기</button><button id="bkUp" title="백업 JSON 파일을 저장소에 넣기">백업 가져오기</button><button id="logout">로그아웃</button></span><input type="file" id="bkFile" accept=".json,application/json" hidden></div>
+  <div class="topright"><span id="status">불러오는 중…</span><span class="acct" id="acct" hidden><button id="xlOut" title="기간을 골라 실적보고 「2. 상담기록지」 형식으로 내려받기">엑셀 내보내기</button><button id="bkDown" title="전체 기록을 JSON 파일로 저장">백업 내려받기</button><button id="bkUp" title="백업 JSON 파일을 저장소에 넣기">백업 가져오기</button><button id="logout">로그아웃</button></span><input type="file" id="bkFile" accept=".json,application/json" hidden></div>
 </div>
 <div class="page">
   <div class="title"><span class="ic">N49</span><span>N49-HCS</span></div>
@@ -798,12 +806,21 @@ function readForm(){
   }
   return d;
 }
+/* 상담 구분 자동 판정 기준: 만 55세 이상 또는 취약 분류에 고령·고혈압·당뇨·이상지질혈증 (주의·전단계는 제외) */
+const VULN_KEYS = ['55세 이상','고령자','초고령자','고혈압','당뇨','이상지질혈증'];
+function vulnReasons(d){
+  const rs = [], a = d['만 나이'], cls = d['취약근로자 분류'] || [];
+  if (a != null && a >= 55) rs.push(`만 ${a}세`);
+  cls.forEach(v => { if (VULN_KEYS.includes(v) && !(a != null && a >= 55 && /55세|고령/.test(v))) rs.push(v); });
+  return rs;
+}
 function drawForm(){
   const p = $('#peek'), d = PEEK.draft, isNew = PEEK.mode === 'new';
   const code = d['성명'] && d['생년월일'] ? `${String(d['성명']).trim()}(${String(d['생년월일']).trim()})` : '';
   p.innerHTML = `<div class="ph"><button id="pc">취소</button><span>${isNew ? '새 상담 기록' : '상담 기록 편집'}</span><span class="sp"></span><span id="ferr" class="err"></span><button id="ps" class="pri">저장</button></div><div class="pb">
     <h1 id="fcode">${esc(code || '새 상담 기록')}</h1>
-    ${EDITABLE.map(n => propRow(n, fieldHTML(n, d[n]) + (n === '만 나이' ? '<div class="hint">생년월일·상담일자로 자동 계산, 직접 고칠 수 있음</div>' : ''))).join('')}
+    <div id="kq" class="kq" hidden></div>
+    ${EDITABLE.map(n => propRow(n, fieldHTML(n, d[n]) + (n === '만 나이' ? '<div class="hint">생년월일·상담일자로 자동 계산, 직접 고칠 수 있음</div>' : '') + (n === '상담 구분' ? '<div class="hint" id="kindHint">만 55세 이상이거나 고혈압·당뇨·이상지질혈증이 있으면 취약근로자로 자동 설정</div>' : ''))).join('')}
     <div class="hint" style="margin-top:14px">ID Code는 「성명(생년월일)」로 자동 생성됩니다. 점수·판정 항목은 저장 후 자동 계산됩니다.</div></div>`;
   // 긴 글 칸은 내용 길이만큼 자동으로 늘어남 (스크롤 없이 전체 확인)
   const fit = ta => { ta.style.height = 'auto'; ta.style.height = (ta.scrollHeight + 2) + 'px'; };
@@ -814,6 +831,11 @@ function drawForm(){
     PEEK.draft = readForm();
     const dd = PEEK.draft;
     if (e.target.id === 'f_birth' || e.target.id === 'f_date'){ const a = ageOf(dd['생년월일'], dd['상담일자']); if (a != null) { $('#f_age').value = a; dd['만 나이'] = a; } }
+    // 상담 구분 자동 판정: 나이·취약 분류를 고칠 때만 바꿈 (상담 구분을 직접 고친 경우는 그대로 둠)
+    if (e.target.id !== 'f_kind' && e.target.closest && !e.target.closest('#kq')) {
+      const rs = vulnReasons(dd), k = $('#f_kind');
+      if (rs.length && k && dd['상담 구분'] !== '취약근로자') { k.value = '취약근로자'; dd['상담 구분'] = '취약근로자'; $('#kindHint').textContent = `취약 요인(${rs.join(', ')})이 있어 취약근로자로 자동 설정함`; }
+    }
     $('#fcode').textContent = dd['성명'] && dd['생년월일'] ? `${dd['성명']}(${dd['생년월일']})` : '새 상담 기록';
     saveHot();
   };
@@ -824,6 +846,14 @@ async function saveForm(){
   const d = readForm(), errEl = $('#ferr');
   if (!d['성명'] || !d['생년월일'] || !d['상담일자']) { errEl.textContent = '성명·생년월일·상담일자는 꼭 입력하세요'; return; }
   if (!DB) { errEl.textContent = '저장소에 연결되지 않았습니다'; return; }
+  const rs = vulnReasons(d), kq = $('#kq');
+  if (rs.length && d['상담 구분'] !== '취약근로자' && !PEEK.kindOk) {
+    kq.innerHTML = `<b>상담 구분 확인</b> · 취약 요인(${esc(rs.join(', '))})이 있는데 상담 구분이 「${esc(d['상담 구분'] || '비어 있음')}」입니다.<br><button type="button" class="pri" id="kfix">취약근로자로 바꿔 저장</button><button type="button" id="kkeep">그대로 저장</button>`;
+    kq.hidden = false; kq.scrollIntoView({ block: 'nearest' }); errEl.textContent = '상담 구분 확인 필요';
+    $('#kfix').onclick = () => { $('#f_kind').value = '취약근로자'; kq.hidden = true; saveForm(); };
+    $('#kkeep').onclick = () => { PEEK.kindOk = true; kq.hidden = true; saveForm(); };
+    return;
+  }
   const isNew = PEEK.mode === 'new', old = isNew ? null : RECS.find(r => r._id === PEEK.id);
   const doc = {};
   for (const [k,n,t] of FIELDS){
@@ -852,6 +882,7 @@ $('#newBtn').onclick = () => { PEEK = {mode:'new', draft:blankDraft()}; drawPeek
 $('#scrim').onclick = () => { if (PEEK && PEEK.mode !== 'view') return; closePeek(); };
 document.addEventListener('keydown', e => {
   if (LB) { if (e.key === 'Escape') closeLB(); else if (e.key === 'ArrowLeft') lbGo(-1); else if (e.key === 'ArrowRight') lbGo(1); return; }
+  const xd = document.getElementById('xd'); if (e.key === 'Escape' && xd && !xd.hidden) { xd.hidden = true; return; }
   if (e.key === 'Escape' && PL && !PEEK) { closePL(); return; }
   if (e.key === 'Escape' && PEEK && PEEK.mode === 'view') closePeek();
 });
@@ -1050,6 +1081,65 @@ $('#bkDown').onclick = () => {
   const blob = new Blob([JSON.stringify(RAW)], { type: 'application/json' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `N49-HCS_백업_${todayKey()}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 };
+/* 엑셀 내보내기: 실적보고 「2. 상담기록지」와 같은 A~AD 열. A·C·H는 원본과 같은 수식, B는 전체 기록 중 순서(상담일자·순번 순) */
+const XL_KEY = 'hcs.xlLast';
+const xlSorted = () => RECS.filter(r => r['상담일자']).slice().sort((x, y) => str(x['상담일자']).localeCompare(str(y['상담일자'])) || (x['순번'] || 0) - (y['순번'] || 0));
+const xlPick = (a, b) => xlSorted().filter(r => r['상담일자'] >= a && r['상담일자'] <= b);
+function openXD(){
+  let el = document.getElementById('xd');
+  if (!el) {
+    el = document.createElement('div'); el.id = 'xd'; document.body.appendChild(el);
+    el.addEventListener('click', e => { if (e.target === el || e.target.id === 'xdc') el.hidden = true; });
+  }
+  const t = todayKey(), last = localStorage.getItem(XL_KEY);
+  let a = t.slice(0, 8) + '01';
+  if (last) { const d = new Date(last + 'T00:00:00'); d.setDate(d.getDate() + 1); a = `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`; if (a > t) a = t; }
+  el.innerHTML = `<div class="xd-p"><h3>엑셀 내보내기</h3><div class="hint">실적보고 「2. 상담기록지」와 같은 열 순서(A~AD)로 내려받습니다. 받은 파일의 3행부터 복사해 상담기록지 빈 행의 A열에 붙여넣으면 됩니다.</div>
+    <div class="xd-r"><span>상담일자</span><input type="date" id="xda" value="${a}"><span>~</span><input type="date" id="xdb" value="${t}"></div>
+    <div class="xd-n" id="xdn"></div>${last ? `<div class="hint">지난번 내보낸 기간 끝: ${esc(last)}</div>` : ''}
+    <div class="xd-b"><button id="xdc">취소</button><button class="pri" id="xdg">내려받기</button></div></div>`;
+  const upd = () => { const rs = xlPick($('#xda').value, $('#xdb').value); $('#xdn').textContent = `${rs.length}건 · ${new Set(rs.map(r => r['ID Code'])).size}명`; $('#xdg').disabled = !rs.length; };
+  $('#xda').oninput = upd; $('#xdb').oninput = upd; upd();
+  $('#xdg').onclick = async () => { const btn = $('#xdg'); btn.disabled = true; btn.textContent = '만드는 중…';
+    try { await xlExport($('#xda').value, $('#xdb').value); localStorage.setItem(XL_KEY, $('#xdb').value); el.hidden = true; }
+    catch (e) { btn.disabled = false; btn.textContent = '다시 시도'; $('#xdn').textContent = '실패: ' + (e && e.message || e); } };
+  el.hidden = false;
+}
+async function xlExport(a, b){
+  const X = await import('https://cdn.sheetjs.com/xlsx-0.20.3/package/xlsx.mjs');
+  const all = xlSorted(), pos = new Map(all.map((r, i) => [r._id, i + 1])), rows = all.filter(r => r['상담일자'] >= a && r['상담일자'] <= b);
+  const H1 = ['ID Code','순번','','상담일자','협력사명','성명','생년월일','만 나이','공종','상담 구분','취약근로자 분류','혈압','','맥박','혈당','','지질','','','','복부지방률\n(인바디)','하티브','유비오맥파','상담 내용\n(증상/호소)','조치 사항/진행 경과','상담주기 ','차기 \n상담예정일','의료 기관\n 연계','의료 기관\n 연계 사유','비고'];
+  const H2 = ['','','','','','','','','','','','수축기','이완기','','공복','식후','T-chol.','HDL','LDL','TG','','','','','','','','','',''];
+  const ws = X.utils.aoa_to_sheet([H1, H2]);
+  const C = (c, r) => X.utils.encode_cell({ c, r });
+  const put = (c, r, cell) => { ws[C(c, r)] = cell; };
+  const n = v => v == null || v === '' || isNaN(Number(v)) ? null : Number(v);
+  rows.forEach((r, i) => {
+    const R = i + 2, xr = R + 1, d = new Date(r['상담일자'] + 'T00:00:00'), serial = Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(1899, 11, 30)) / 864e5);
+    const nx = str(r['차기 상담예정일 1']), link = (r['의료 기관 연계'] || []).filter(Boolean);
+    const vals = [
+      { f: `F${xr}&"("&TEXT(G${xr},"000000")&")"` }, { t: 'n', v: pos.get(r._id) }, { f: `TEXT(D${xr},"YYYY-MM")` },
+      { t: 'n', v: serial, z: 'yyyy-mm-dd' }, r['협력사명'], r['성명'],
+      n(r['생년월일']) != null ? { t: 'n', v: n(r['생년월일']), z: '000000' } : r['생년월일'],
+      { f: `IF(OR(G${xr}="",D${xr}=""),"",DATEDIF(DATE(IF(INT(G${xr}/10000)<=YEAR(D${xr})-2000,2000,1900)+INT(G${xr}/10000),INT(MOD(G${xr},10000)/100),MOD(G${xr},100)),D${xr},"Y"))` },
+      r['공종'], r['상담 구분'], (r['취약근로자 분류'] || []).join(', '),
+      ...['수축기','이완기','맥박','공복','식후','T-chol.','HDL','LDL','TG','복부지방률(인바디)'].map(k => n(r[k])),
+      r['하티브'], r['유비오맥파'], r['상담 내용(증상/호소)'], r['조치 사항/진행 경과'], r['상담주기'],
+      /^\d{4}-\d{2}-\d{2}$/.test(nx) ? nx.slice(2).replace(/-/g, '.') : nx,
+      link.length ? link.join(', ') : '해당없음', (r['의료 기관 연계 사유'] || []).filter(Boolean).join(', '), r['비고']
+    ];
+    vals.forEach((v, c) => {
+      if (v == null || v === '') return;
+      put(c, R, typeof v === 'object' ? (v.f ? { t: 'n', f: v.f } : v) : typeof v === 'number' ? { t: 'n', v } : { t: 's', v: String(v) });
+    });
+  });
+  ws['!ref'] = X.utils.encode_range({ s: { c: 0, r: 0 }, e: { c: 29, r: rows.length + 1 } });
+  ws['!cols'] = H1.map((h, i) => ({ wch: [0, 23, 24].includes(i) ? 40 : i === 10 ? 28 : 12 }));
+  const wb = X.utils.book_new(); X.utils.book_append_sheet(wb, ws, '2. 상담기록지');
+  const k = s => s.slice(2).replace(/-/g, '');
+  X.writeFile(wb, `상담기록지_${k(a)}-${k(b)}.xlsx`);
+}
+$('#xlOut').onclick = openXD;
 $('#bkUp').onclick = () => $('#bkFile').click();
 $('#bkFile').onchange = async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
